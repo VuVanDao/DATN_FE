@@ -2,13 +2,13 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LayoutService } from '../../../../../application/layout/layout.service';
+import { LayoutService } from '../../../layout.service';
 import { AuthStore } from '../../../../../application/state/auth.store';
 import { WorkspaceStore } from '../../../../../application/state/workspace.store';
 import { WorkspaceCreateModalComponent } from '../../../../pages/workspaces/components/workspace-create-modal/workspace-create-modal.component';
 import { toWorkspaceView } from '../../../../view-models/workspace.view-model';
-import { SidebarRecentComponent } from '../sidebar-recent/sidebar-recent.component';
-import { SidebarWorkspacesComponent } from '../sidebar-workspaces/sidebar-workspaces.component';
+import { MainSidebarRecentComponent } from '../main-sidebar-recent/main-sidebar-recent.component';
+import { MainSidebarWorkspacesComponent } from '../main-sidebar-workspaces/main-sidebar-workspaces.component';
 
 @Component({
   selector: 'app-main-sidebar',
@@ -19,8 +19,8 @@ import { SidebarWorkspacesComponent } from '../sidebar-workspaces/sidebar-worksp
     MatIconModule,
     MatTooltipModule,
     WorkspaceCreateModalComponent,
-    SidebarRecentComponent,
-    SidebarWorkspacesComponent,
+    MainSidebarRecentComponent,
+    MainSidebarWorkspacesComponent,
   ],
   templateUrl: './main-sidebar.component.html',
 })

@@ -14,6 +14,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { CardSummary } from '../../../../../../../../domain/models/board-detail.model';
 import { SprintSummary } from '../../../../../../../../domain/models/sprint.model';
 import { BacklogCardItemComponent } from '../backlog-card-item/backlog-card-item.component';
+import {
+  computeDueDateStatus,
+  DueDateStatus,
+} from '../../../../../../../../shared/utils/due-date.util';
+import { formatDisplayDate } from '../../../../../../../../shared/utils/date.util';
 
 @Component({
   selector: 'app-sprint-item',
@@ -31,7 +36,10 @@ export class SprintItemComponent {
   @Input() canMoveCard = false;
 
   @Output() cardClick = new EventEmitter<CardSummary>();
-  @Output() cardDrop = new EventEmitter<{ event: CdkDragDrop<CardSummary[]>; targetSprintId: string }>();
+  @Output() cardDrop = new EventEmitter<{
+    event: CdkDragDrop<CardSummary[]>;
+    targetSprintId: string;
+  }>();
   @Output() quickMove = new EventEmitter<{ cardId: string; targetSprintId: string | null }>();
   @Output() editSprint = new EventEmitter<SprintSummary>();
   @Output() deleteSprint = new EventEmitter<SprintSummary>();
@@ -51,25 +59,10 @@ export class SprintItemComponent {
     return s === 'Active' || String(s) === '1';
   });
 
-  get sprintDueStatus(): { isOverdue: boolean; diffDays: number; overdueDays: number } | null {
+  get sprintDueStatus(): DueDateStatus | null {
     if (!this.sprint?.endDate || !this.isActive()) return null;
-    const end = new Date(this.sprint.endDate);
-    if (isNaN(end.getTime())) return null;
 
-    // Chuẩn hóa về mốc ngày (00:00:00) theo giờ địa phương để so sánh theo lịch
-    const today = new Date();
-    const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-    const endMidnight = new Date(end.getFullYear(), end.getMonth(), end.getDate()).getTime();
-
-    const diffDays = Math.round((endMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
-    const isOverdue = diffDays < 0;
-    const overdueDays = Math.abs(diffDays);
-
-    return {
-      isOverdue,
-      diffDays,
-      overdueDays,
-    };
+    return computeDueDateStatus(this.sprint.endDate, false);
   }
 
   @HostListener('document:click')
@@ -141,13 +134,5 @@ export class SprintItemComponent {
     this.completeSprint.emit(this.sprint);
   }
 
-  formatDate(dateStr?: string | null): string {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
-  }
+  readonly formatDate = formatDisplayDate;
 }

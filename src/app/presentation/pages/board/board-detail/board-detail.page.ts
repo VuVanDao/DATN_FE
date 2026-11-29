@@ -5,8 +5,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { combineLatest } from 'rxjs';
-import { SessionService } from '../../../../application/auth/session.service';
-import { LayoutService } from '../../../../application/layout/layout.service';
+import { AuthStore } from '../../../../application/state/auth.store';
+import { LayoutService } from '../../../layouts/layout.service';
 import { NotificationService } from '../../../../application/shared/notification.service';
 import { BoardStore } from '../../../../application/state/board.store';
 import { ProjectStore } from '../../../../application/state/project.store';
@@ -19,12 +19,13 @@ import {
 import { Board, ProjectMember } from '../../../../domain/models/project.model';
 import { SprintSummary } from '../../../../domain/models/sprint.model';
 import { SwitchBoardModalComponent } from '../switch-board-modal/switch-board-modal.component';
-import { BoardCanvasComponent } from './components/board-canvas/board-canvas.component';
+import { BoardBodyComponent } from './components/board-body/board-body.component';
 import { BoardDeleteModalComponent } from './components/board-delete-modal/board-delete-modal.component';
 import { BoardHeaderComponent } from './components/board-header/board-header.component';
 import { BoardMenuDrawerComponent } from './components/board-menu-drawer/board-menu-drawer.component';
 import { BoardSettingsModalComponent } from './components/board-settings-modal/board-settings-modal.component';
-import { CardDetailModalComponent } from './components/card-detail-modal/card-detail-modal.component';
+import { CardDetailModalComponent } from './components/board-card/card-detail-modal/card-detail-modal.component';
+import { formatDisplayDate } from '../../../../shared/utils/date.util';
 
 @Component({
   selector: 'app-board-detail-page',
@@ -34,7 +35,7 @@ import { CardDetailModalComponent } from './components/card-detail-modal/card-de
     MatIconModule,
     RouterModule,
     BoardHeaderComponent,
-    BoardCanvasComponent,
+    BoardBodyComponent,
     BoardMenuDrawerComponent,
     BoardSettingsModalComponent,
     BoardDeleteModalComponent,
@@ -57,7 +58,7 @@ export class BoardDetailPage implements OnInit {
   readonly router = inject(Router);
   readonly destroyRef = inject(DestroyRef);
   readonly notifications = inject(NotificationService);
-  readonly session = inject(SessionService);
+  readonly authStore = inject(AuthStore);
 
   readonly currentBoard = this.boardStore.currentBoard;
   readonly columns = this.boardStore.columns;
@@ -87,10 +88,17 @@ export class BoardDetailPage implements OnInit {
 
   // Kiểm tra người dùng hiện tại có phải WorkspaceOwner không
   readonly isWorkspaceOwner = computed<boolean>(() => {
-    const currentUserId = this.session.currentUser()?.id;
+    const currentUserId = this.authStore.currentUser()?.id;
     if (!currentUserId) return false;
+    const currentBoard = this.currentBoard();
+    if (currentBoard?.isWorkspaceOwner) return true;
+    if (currentBoard?.currentUserRole === 'WorkspaceOwner') return true;
+
+    // check dự phòng
     const currentProject = this.projectStore.currentProject();
     if (currentProject?.currentUserRole === 'WorkspaceOwner') return true;
+
+    // check dự phòng
     const currentWorkspace = this.workspaceStore.currentWorkspace();
     if (
       currentWorkspace &&
@@ -98,9 +106,11 @@ export class BoardDetailPage implements OnInit {
     ) {
       return true;
     }
-    const projectWorkspaceId = currentProject?.workspaceId;
-    if (projectWorkspaceId) {
-      const ws = this.workspaceStore.workspaces().find((w) => w.id === projectWorkspaceId);
+
+    // check dự phòng
+    const workspaceId = currentBoard?.workspaceId || currentProject?.workspaceId;
+    if (workspaceId) {
+      const ws = this.workspaceStore.workspaces().find((w) => w.id === workspaceId);
       if (ws && ws.ownerId.toLowerCase() === currentUserId.toLowerCase()) {
         return true;
       }
@@ -110,16 +120,21 @@ export class BoardDetailPage implements OnInit {
 
   // Kiểm tra quyền quản trị Bảng (ProjectLeader hoặc WorkspaceOwner)
   readonly isProjectLeader = computed<boolean>(() => {
-    const currentUserId = this.session.currentUser()?.id;
+    const currentUserId = this.authStore.currentUser()?.id;
     if (!currentUserId) return false;
-    const isMemberLeader = this.projectStore
+
+    if (this.isWorkspaceOwner()) return true;
+
+    if (this.currentBoard()?.currentUserRole === 'ProjectLeader') return true;
+
+    const whetherMemberIsProjectLeader = this.projectStore
       .members()
       .some(
         (m) =>
           m.userId.toLowerCase() === currentUserId.toLowerCase() && m.roleName === 'ProjectLeader',
       );
     const isRoleLeader = this.projectStore.currentProject()?.currentUserRole === 'ProjectLeader';
-    return isMemberLeader || isRoleLeader || this.isWorkspaceOwner();
+    return whetherMemberIsProjectLeader || isRoleLeader;
   });
 
   // Thêm nhanh Thẻ (ID cột đang mở form nhập thẻ)
@@ -289,16 +304,7 @@ export class BoardDetailPage implements OnInit {
     });
   }
 
-  formatDate(dateStr?: string | null): string {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    if (isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat('vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    }).format(date);
-  }
+  readonly formatDate = formatDisplayDate;
 
   calculateRemainingDays(endDateStr?: string | null): string | null {
     if (!endDateStr) return null;
@@ -423,8 +429,11 @@ export class BoardDetailPage implements OnInit {
     cardId: string;
     columnId: string;
     columnTitle: string;
+    onSuccess?: () => void;
   }): void {
-    this.boardStore.moveCardToColumn(event.cardId, event.columnId);
+    this.boardStore.moveCardToColumn(event.cardId, event.columnId, () => {
+      event.onSuccess?.();
+    });
   }
 
   onCardDetailTitleChanged(event: { cardId: string; title: string }): void {
@@ -455,8 +464,14 @@ export class BoardDetailPage implements OnInit {
     );
   }
 
-  onCardDetailCommentAdded(event: { cardId: string; content: string }): void {
-    this.boardStore.addCardComment(event.cardId, event.content);
+  onCardDetailCommentAdded(event: {
+    cardId: string;
+    content: string;
+    onSuccess?: () => void;
+  }): void {
+    this.boardStore.addCardComment(event.cardId, event.content, () => {
+      event.onSuccess?.();
+    });
   }
 
   onCardDetailPriorityChanged(event: { cardId: string; priority: string }): void {
@@ -589,6 +604,24 @@ export class BoardDetailPage implements OnInit {
     title: string;
   }): void {
     this.boardStore.updateCardTitle(cardId, columnId, title);
+  }
+
+  onUpdateCardDates(event: {
+    cardId: string;
+    columnId: string;
+    startDate: string | null;
+    dueDate: string | null;
+  }): void {
+    this.boardStore.updateCard(
+      event.cardId,
+      {
+        startDate: event.startDate ? new Date(event.startDate).toISOString() : null,
+        dueDate: event.dueDate ? new Date(event.dueDate).toISOString() : null,
+      },
+      (updated) => {
+        this.syncSelectedCard(updated);
+      },
+    );
   }
 
   // Ghim / Bỏ ghim bảng hiện tại

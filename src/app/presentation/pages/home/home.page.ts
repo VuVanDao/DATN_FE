@@ -3,13 +3,14 @@ import { Component, computed, inject, OnInit } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
-import { LayoutService } from '../../../application/layout/layout.service';
+import { LayoutService } from '../../layouts/layout.service';
 import { AuthStore } from '../../../application/state/auth.store';
 import { BoardStore } from '../../../application/state/board.store';
 import { WorkspaceStore } from '../../../application/state/workspace.store';
 import { MyBoardItem } from '../../../domain/models/project.model';
 import { Workspace } from '../../../domain/models/workspace.model';
 import { toWorkspaceView, WorkspaceView } from '../../view-models/workspace.view-model';
+import { formatRelativeTime } from '../../../shared/utils/date.util';
 
 @Component({
   selector: 'app-home',
@@ -56,23 +57,5 @@ export class HomePage implements OnInit {
     void this.router.navigate(['/workspaces', ws.slug]);
   }
 
-  formatRelativeTime(dateStr: string): string {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    if (diffMs < 0) return 'Vừa xong';
-
-    const diffSec = Math.floor(diffMs / 1000);
-    const diffMin = Math.floor(diffSec / 60);
-    const diffHours = Math.floor(diffMin / 60);
-    const diffDays = Math.floor(diffHours / 24);
-
-    if (diffSec < 60) return 'Vừa xong';
-    if (diffMin < 60) return `${diffMin} phút trước`;
-    if (diffHours < 24) return `${diffHours} giờ trước`;
-    if (diffDays === 1) return 'Hôm qua';
-    if (diffDays < 7) return `${diffDays} ngày trước`;
-    return date.toLocaleDateString('vi-VN');
-  }
+  readonly formatRelativeTime = formatRelativeTime;
 }
