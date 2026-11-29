@@ -26,6 +26,7 @@ import { BoardMenuDrawerComponent } from './components/board-menu-drawer/board-m
 import { BoardSettingsModalComponent } from './components/board-settings-modal/board-settings-modal.component';
 import { CardDetailModalComponent } from './components/board-card/card-detail-modal/card-detail-modal.component';
 import { formatDisplayDate } from '../../../../shared/utils/date.util';
+import { computeDueDateStatus } from '../../../../shared/utils/due-date.util';
 
 @Component({
   selector: 'app-board-detail-page',
@@ -161,16 +162,19 @@ export class BoardDetailPage implements OnInit {
   });
 
   ngOnInit(): void {
-    // Kích hoạt chế độ full bleed & thu gọn sidebar cho giao diện Kanban Board
+    // mở chế độ rộng toàn màn hình
     this.layoutService.setFullBleed(true);
     this.layoutService.setSidebarCollapsed(true, false);
 
+    // khi người dùng rời khỏi trang Board, gỡ bỏ board-detail và huỷ component, đồng thời khôi phục trạng thái sidebar
+    // this.destroyRef.onDestroy(callback) chỉ gửi callback vào danh sách chờ, nếu board-detail.page bị huỷ, callback sẽ được gọi
     this.destroyRef.onDestroy(() => {
       this.layoutService.setFullBleed(false);
       this.layoutService.restoreSidebarPreference();
       this.boardStore.clear();
     });
-
+    // [this.route.paramMap, this.route.queryParamMap]: mảng 2 phần tử
+    // [params, query]: array destructuring, params = [0], query = [1]
     combineLatest([this.route.paramMap, this.route.queryParamMap])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(([params, query]) => {
@@ -181,7 +185,7 @@ export class BoardDetailPage implements OnInit {
         if (!slug || !projectId) {
           return;
         }
-
+        // isSameBoard: check xem khi có thay đổi thử combineLastest, thì user đang ở board đó hay sang board khác.
         const isSameBoard = slug === this.currentSlug && projectId === this.currentProjectId;
         if (cardId) {
           if (isSameBoard && this.currentBoard()?.slug === slug) {
@@ -234,9 +238,13 @@ export class BoardDetailPage implements OnInit {
   private openCardAndClearQueryParam(card: CardSummary): void {
     this.onCardClick(card);
     void this.router.navigate([], {
+      // relativeTo: this.route, // giữ nguyên URL hiện tại, chỉ thay đổi queryParams
       relativeTo: this.route,
+      // gán một tham số truy vấn bằng null đồng nghĩa với việc XÓA BỎ tham số đó khỏi URL. (Ví dụ: biến URL từ ?projectId=123&cardId=456 thành ?projectId=123).
       queryParams: { cardId: null },
+      // queryParamsHandling: 'merge' sẽ giữ nguyên các tham số truy vấn khác trong URL, chỉ thay đổi những tham số được chỉ định trong queryParams.
       queryParamsHandling: 'merge',
+      // replaceUrl: true sẽ thay thế URL hiện tại trong lịch sử trình duyệt bằng URL mới, thay vì thêm một mục mới vào lịch sử. Điều này giúp tránh việc người dùng nhấn nút "Back" và quay lại trạng thái trước đó của modal.
       replaceUrl: true,
     });
   }
@@ -307,22 +315,8 @@ export class BoardDetailPage implements OnInit {
   readonly formatDate = formatDisplayDate;
 
   calculateRemainingDays(endDateStr?: string | null): string | null {
-    if (!endDateStr) return null;
-    const end = new Date(endDateStr);
-    if (isNaN(end.getTime())) return null;
-    const now = new Date();
-    const endMidnight = new Date(end.getFullYear(), end.getMonth(), end.getDate());
-    const nowMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const diffTime = endMidnight.getTime() - nowMidnight.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    if (diffDays < 0) {
-      return `Quá hạn ${Math.abs(diffDays)} ngày`;
-    }
-    if (diffDays === 0) {
-      return 'Hôm nay là hạn chót';
-    }
-    return `Còn ${diffDays} ngày`;
+    const status = computeDueDateStatus(endDateStr, false);
+    return status?.badgeLabel ?? null;
   }
 
   calculateSprintProgress(sprint?: SprintSummary | null): number {
