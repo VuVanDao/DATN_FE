@@ -249,7 +249,7 @@ export class BoardDetailPage implements OnInit {
     });
   }
 
-  onRetry(): void {
+  onRetryLoadBoard(): void {
     const slug =
       this.currentSlug ||
       this.route.snapshot.paramMap.get('boardSlug') ||
