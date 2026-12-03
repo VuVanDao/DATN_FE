@@ -1,7 +1,11 @@
 import { moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { inject, Injectable, signal } from '@angular/core';
 import { Subject } from 'rxjs';
-import { CardSummary, ColumnSummary, CreateCardRequest } from '../../../domain/models/board-detail.model';
+import {
+  CardSummary,
+  ColumnSummary,
+  CreateCardRequest,
+} from '../../../domain/models/board-detail.model';
 import { CreateCardUseCase } from '../../board/create-card.use-case';
 import { DeleteCardUseCase } from '../../board/delete-card.use-case';
 import { MoveCardUseCase } from '../../board/move-card.use-case';
@@ -115,7 +119,6 @@ export class BoardCardsSlice {
     const targetCol = currentCols.find((c) => c.id === targetColumnId);
     const movingCard = sourceCol?.cards?.find((c) => c.id === cardId);
 
-    // Nếu chuyển sang cột Hoàn thành mà thẻ đang bị chặn -> chặn ngay trên UI!
     if (targetCol?.isDoneColumn && movingCard?.isBlocked) {
       this.notifications.error(
         `Không thể chuyển thẻ "${movingCard.title}" vào cột "${targetCol.title}" vì đang bị chặn bởi công việc khác chưa hoàn thành.`,
@@ -150,7 +153,7 @@ export class BoardCardsSlice {
           if (target.isDoneColumn) {
             const wasCompleted = !!movedCard.isCompleted;
             movedCard.isCompleted = true;
-            // Cập nhật thống kê activeSprint trên header nếu thẻ trước đó chưa hoàn thành
+
             if (!wasCompleted) {
               this.boardDetail.updateBoardLocally((b) => {
                 if (!b?.activeSprint) return b;
@@ -176,7 +179,10 @@ export class BoardCardsSlice {
                   activeSprint: {
                     ...b.activeSprint,
                     completedCards: Math.max(0, (b.activeSprint.completedCards || 0) - 1),
-                    completedStoryPoints: Math.max(0, (b.activeSprint.completedStoryPoints || 0) - pts),
+                    completedStoryPoints: Math.max(
+                      0,
+                      (b.activeSprint.completedStoryPoints || 0) - pts,
+                    ),
                   },
                 };
               });
