@@ -29,31 +29,33 @@
     <!-- Drawer Content Items -->
     <div class="p-3.5 space-y-1.5 flex-1 overflow-y-auto">
       <!-- Item 1: Cập nhật thông tin board -->
-      <button
-        type="button"
-        (click)="onOpenEditBoard()"
-        class="w-full flex items-start gap-3 p-3 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-slate-800/60 transition cursor-pointer group"
-      >
-        <div
-          class="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"
+      @if (HavePermissionToDeleteBoard) {
+        <button
+          type="button"
+          (click)="onOpenEditBoard()"
+          class="w-full flex items-start gap-3 p-3 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-slate-800/60 transition cursor-pointer group"
         >
-          <mat-icon fontIcon="tune" class="icon-sm"></mat-icon>
-        </div>
-        <div class="flex-1 min-w-0">
           <div
-            class="text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors"
+            class="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"
           >
-            Cập nhật thông tin bảng
+            <mat-icon fontIcon="tune" class="icon-sm"></mat-icon>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
-            Đổi tiêu đề, đường dẫn định danh (slug) hoặc loại bảng
-          </p>
-        </div>
-        <mat-icon
-          fontIcon="chevron_right"
-          class="text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0 mt-1"
-        ></mat-icon>
-      </button>
+          <div class="flex-1 min-w-0">
+            <div
+              class="text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors"
+            >
+              Cập nhật thông tin bảng
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
+              Đổi tiêu đề, đường dẫn định danh (slug) hoặc loại bảng
+            </p>
+          </div>
+          <mat-icon
+            fontIcon="chevron_right"
+            class="text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0 mt-1"
+          ></mat-icon>
+        </button>
+      }
 
       <!-- Item 2: Xoá board (Chỉ cho ProjectLeader và WorkspaceOwner thao tác) -->
       @if (HavePermissionToDeleteBoard) {
