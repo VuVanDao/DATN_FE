@@ -11,6 +11,7 @@ import {
   WorkspaceDetail,
 } from '../../domain/models/workspace.model';
 import { AuthStore } from './auth.store';
+import { BoardStore } from './board.store';
 import { NotificationService } from '../shared/notification.service';
 import { WorkspaceProjectsSlice } from './workspace/workspace-projects.slice';
 import { WorkspaceDetailSlice } from './workspace/workspace-detail.slice';
@@ -28,6 +29,7 @@ export class WorkspaceStore {
   private readonly _members = inject(WorkspaceMemberSlice); // danh sách thành viên và vai trò trong workspace
   private readonly _projects = inject(WorkspaceProjectsSlice); // danh sách và thao tác dự án trong workspace
   private readonly _authStore = inject(AuthStore);
+  private readonly _boardStore = inject(BoardStore);
   private readonly _notifications = inject(NotificationService);
   private workspaceId: string | null = null;
   private activeTab: WorkspaceTab = 'projects';
@@ -107,6 +109,7 @@ export class WorkspaceStore {
       () => {
         const isCurrent = this._detail.currentWorkspace()?.id === id;
         this._detail.clearIfCurrent(id);
+        this._boardStore.loadMyBoards();
         if (isCurrent) {
           this.clearTabLists();
           onSuccess?.();
@@ -198,6 +201,7 @@ export class WorkspaceStore {
           this._detail.clearIfCurrent(workspaceId);
           if (isCurrent) this.clearTabLists();
           this._list.loadWorkspaces(true);
+          this._boardStore.loadMyBoards();
         } else {
           this.invalidateTabLists(workspaceId, 'members', 'projects');
           this._detail.refreshSummary(workspaceId);

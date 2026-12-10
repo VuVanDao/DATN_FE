@@ -166,15 +166,11 @@ export class BoardDetailPage implements OnInit {
     this.layoutService.setFullBleed(true);
     this.layoutService.setSidebarCollapsed(true, false);
 
-    // khi người dùng rời khỏi trang Board, gỡ bỏ board-detail và huỷ component, đồng thời khôi phục trạng thái sidebar
-    // this.destroyRef.onDestroy(callback) chỉ gửi callback vào danh sách chờ, nếu board-detail.page bị huỷ, callback sẽ được gọi
     this.destroyRef.onDestroy(() => {
       this.layoutService.setFullBleed(false);
       this.layoutService.restoreSidebarPreference();
       this.boardStore.clear();
     });
-    // [this.route.paramMap, this.route.queryParamMap]: mảng 2 phần tử
-    // [params, query]: array destructuring, params = [0], query = [1]
     combineLatest([this.route.paramMap, this.route.queryParamMap])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(([params, query]) => {
@@ -208,7 +204,6 @@ export class BoardDetailPage implements OnInit {
     this.currentSlug = slug;
     this.currentProjectId = projectId;
     this.boardStore.loadBoard(slug, projectId, (board) => {
-      // Khi tải xong chi tiết board, nạp danh sách boards và thành viên của dự án
       if (board.projectId) {
         this.projectStore.loadBoards(board.projectId);
         this.projectStore.loadMembers(board.projectId);
@@ -249,7 +244,7 @@ export class BoardDetailPage implements OnInit {
     });
   }
 
-  onRetry(): void {
+  onRetryLoadBoard(): void {
     const slug =
       this.currentSlug ||
       this.route.snapshot.paramMap.get('boardSlug') ||
