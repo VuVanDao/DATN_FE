@@ -21,7 +21,7 @@
             </div>
             <div>
               <h3 class="font-bold text-slate-900 dark:text-white text-base">
-                Kiểm tra thông tin thành viên
+                {{ isSelf ? 'Kiểm tra điều kiện rời không gian làm việc' : 'Kiểm tra thông tin thành viên' }}
               </h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Đang xác thực quyền và các dự án phụ trách...
@@ -38,10 +38,14 @@
             </div>
             <div>
               <h3 class="font-bold text-slate-900 dark:text-white text-base">
-                Không thể xoá thành viên
+                {{ isSelf ? 'Không thể rời khỏi không gian làm việc' : 'Không thể xoá thành viên' }}
               </h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Thành viên đang đảm nhận vai trò Trưởng dự án
+                {{
+                  isSelf
+                    ? 'Bạn đang đảm nhận vai trò Trưởng dự án'
+                    : 'Thành viên đang đảm nhận vai trò Trưởng dự án'
+                }}
               </p>
             </div>
           } @else {
@@ -49,7 +53,7 @@
               class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 dark:text-rose-400 flex items-center justify-center shrink-0"
             >
               <mat-icon
-                fontIcon="delete_forever"
+                [fontIcon]="isSelf ? 'logout' : 'delete_forever'"
                 class="icon-sm text-rose-500 dark:text-rose-400"
               ></mat-icon>
             </div>
@@ -131,11 +135,21 @@
                   Ràng buộc trách nhiệm dự án
                 </p>
                 <p class="mt-1 text-amber-800/90 dark:text-amber-300/90">
-                  Thành viên
-                  <strong class="text-slate-900 dark:text-white">{{ member.username }}</strong> hiện
-                  đang giữ vai trò
-                  <span class="text-amber-700 dark:text-amber-200 font-semibold">Trưởng dự án</span>
-                  tại các dự án sau:
+                  @if (isSelf) {
+                    Bạn hiện đang giữ vai trò
+                    <span class="text-amber-700 dark:text-amber-200 font-semibold"
+                      >Trưởng dự án</span
+                    >
+                    tại các dự án sau:
+                  } @else {
+                    Thành viên
+                    <strong class="text-slate-900 dark:text-white">{{ member.username }}</strong>
+                    hiện đang giữ vai trò
+                    <span class="text-amber-700 dark:text-amber-200 font-semibold"
+                      >Trưởng dự án</span
+                    >
+                    tại các dự án sau:
+                  }
                 </p>
               </div>
             </div>
@@ -193,9 +207,10 @@
               class="icon-xs text-blue-500 dark:text-blue-400 shrink-0 mt-0.5"
             ></mat-icon>
             <div>
-              <strong>Hướng dẫn:</strong> Để xoá hoặc rời khỏi Workspace, vui lòng vào từng dự án
-              liệt kê ở trên và chuyển giao vai trò <strong>Trưởng dự án</strong> cho một thành viên
-              khác.
+              <strong>Hướng dẫn:</strong>
+              {{ isSelf ? 'Để rời khỏi Workspace' : 'Để xoá thành viên khỏi Workspace' }}, vui lòng
+              vào từng dự án liệt kê ở trên và chuyển giao vai trò <strong>Trưởng dự án</strong> cho
+              một thành viên khác.
             </div>
           </div>
         }
@@ -249,13 +264,22 @@
                 class="icon-xs text-amber-500 dark:text-amber-400 shrink-0 mt-0.5"
               ></mat-icon>
               <div>
-                <strong>Cảnh báo thẻ công việc:</strong> Thành viên này đang được phân công phụ
-                trách
-                <span class="font-bold text-slate-900 dark:text-white"
-                  >{{ impact.assignedCardsCount }} thẻ công việc</span
-                >
-                trong Không gian làm việc. Khi xoá, hệ thống sẽ tự động gỡ người phụ trách của các
-                thẻ này về trạng thái <strong>Chưa phân công</strong>.
+                <strong>Cảnh báo thẻ công việc:</strong>
+                @if (isSelf) {
+                  Bạn đang được phân công phụ trách
+                  <span class="font-bold text-slate-900 dark:text-white"
+                    >{{ impact.assignedCardsCount }} thẻ công việc</span
+                  >
+                  trong Không gian làm việc. Khi rời đi, hệ thống sẽ tự động gỡ phân công của các
+                  thẻ này về trạng thái <strong>Chưa phân công</strong>.
+                } @else {
+                  Thành viên này đang được phân công phụ trách
+                  <span class="font-bold text-slate-900 dark:text-white"
+                    >{{ impact.assignedCardsCount }} thẻ công việc</span
+                  >
+                  trong Không gian làm việc. Khi xoá, hệ thống sẽ tự động gỡ người phụ trách của các
+                  thẻ này về trạng thái <strong>Chưa phân công</strong>.
+                }
               </div>
             </div>
           }
@@ -267,8 +291,13 @@
               class="icon-xs text-rose-500 dark:text-rose-400 shrink-0 mt-0.5"
             ></mat-icon>
             <div>
-              Thao tác này sẽ gỡ thành viên khỏi Không gian làm việc này và tất cả các dự án trực
-              thuộc. Hành động này không thể hoàn tác.
+              @if (isSelf) {
+                Thao tác này sẽ gỡ bạn khỏi Không gian làm việc này và tất cả các dự án trực thuộc.
+                Bạn sẽ không thể truy cập lại trừ khi được mời lại.
+              } @else {
+                Thao tác này sẽ gỡ thành viên khỏi Không gian làm việc này và tất cả các dự án trực
+                thuộc. Hành động này không thể hoàn tác.
+              }
             </div>
           </div>
 
@@ -314,8 +343,8 @@
               ></div>
               <span>Đang xử lý...</span>
             } @else {
-              <mat-icon fontIcon="delete" class="icon-xs"></mat-icon>
-              <span>Xác nhận </span>
+              <mat-icon [fontIcon]="isSelf ? 'logout' : 'delete'" class="icon-xs"></mat-icon>
+              <span>{{ isSelf ? 'Xác nhận rời' : 'Xác nhận xóa' }}</span>
             }
           </button>
         }
