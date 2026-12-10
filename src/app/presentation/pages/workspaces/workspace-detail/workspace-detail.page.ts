@@ -173,8 +173,9 @@ export class WorkspaceDetailPage implements OnInit {
 
   onMemberRemoved(event: { memberId: string; workspaceId: string } | string): void {
     const removedId = typeof event === 'string' ? event : event.memberId;
-    if (removedId.toLowerCase() === this.authStore.currentUser()?.id.toLowerCase())
-      this.router.navigate(['/workspaces']);
+    if (removedId.toLowerCase() === this.authStore.currentUser()?.id.toLowerCase()) {
+      void this.router.navigate(['/home-page'], { replaceUrl: true });
+    }
   }
 
   goToHome(): void {

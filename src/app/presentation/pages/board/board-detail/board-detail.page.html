@@ -128,7 +128,7 @@
             </button>
             <button
               type="button"
-              (click)="onRetry()"
+              (click)="onRetryLoadBoard()"
               class="inline-flex items-center gap-1 px-2.5 py-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 text-xs font-medium cursor-pointer transition"
             >
               <mat-icon fontIcon="refresh" class="icon-xs"></mat-icon>
@@ -176,7 +176,7 @@
         [activeAddCardColumnId]="activeAddCardColumnId()"
         [isAddingCard]="boardStore.isAddingCard()"
         [isAddingColumn]="boardStore.isAddingColumn()"
-        (retry)="onRetry()"
+        (retry)="onRetryLoadBoard()"
         (moveCard)="onMoveCard($event)"
         (columnDrop)="onColumnDrop($event)"
         (openAddCard)="openAddCard($event)"

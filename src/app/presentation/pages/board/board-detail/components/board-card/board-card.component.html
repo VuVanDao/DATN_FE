@@ -45,7 +45,7 @@
         </div>
       </div>
     } @else {
-      <div class="flex items-start justify-between gap-1.5">
+      <div class="flex items-start justify-between">
         <div class="flex items-start gap-1.5 flex-1 min-w-0">
           @if (isCompleted()) {
             <mat-icon
@@ -156,7 +156,7 @@
                 >
                   <mat-icon
                     fontIcon="block"
-                    class="text-[10px]! w-2.5! h-2.5! text-rose-500"
+                    class="text-[9.5px]! w-2.5! h-2.5! text-rose-500 mt-0.5"
                   ></mat-icon>
                   <span>Bị chặn ({{ card().blockedByCount || 1 }})</span>
                 </span>
@@ -200,12 +200,12 @@
 
             @if ((card().commentsCount || 0) > 0) {
               <span
-                class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-600/50"
+                class="flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-600/50"
                 [title]="card().commentsCount + ' bình luận'"
               >
                 <mat-icon
                   fontIcon="chat_bubble_outline"
-                  class="text-[10px]! w-2.5! h-2.5! text-slate-400 dark:text-slate-400"
+                  class="text-[10px]! w-2.5! h-2.5! text-slate-400 dark:text-slate-400 mt-0.5"
                 ></mat-icon>
                 <span>{{ card().commentsCount }}</span>
               </span>

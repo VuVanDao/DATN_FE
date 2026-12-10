@@ -5,16 +5,19 @@
       <button
         type="button"
         (click)="togglePriorityMenu($event)"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer select-none"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer select-none"
         [ngClass]="getCurrentPriorityOption().bgPillClass"
         title="Độ ưu tiên công việc"
       >
         <mat-icon
           [fontIcon]="getCurrentPriorityOption().icon"
-          class="text-xs! w-3.5! h-3.5!"
+          class="text-xs! w-3.5! h-3.5! mb-0.5"
         ></mat-icon>
         <span class="font-semibold">{{ getCurrentPriorityOption().label }}</span>
-        <mat-icon fontIcon="expand_more" class="text-xs! w-3! h-3! -mr-0.5 opacity-60"></mat-icon>
+        <mat-icon
+          fontIcon="expand_more"
+          class="text-xs! w-3! h-3! -mr-0.5 opacity-60 mb-1"
+        ></mat-icon>
       </button>
 
       <!-- Priority Dropdown -->
@@ -68,10 +71,13 @@
       >
         <mat-icon
           [fontIcon]="getCurrentTypeOption().icon"
-          class="text-xs! w-3.5! h-3.5!"
+          class="text-xs! w-3.5! h-3.5! mb-0.5"
         ></mat-icon>
         <span class="font-semibold">{{ getCurrentTypeOption().label }}</span>
-        <mat-icon fontIcon="expand_more" class="text-xs! w-3! h-3! -mr-0.5 opacity-60"></mat-icon>
+        <mat-icon
+          fontIcon="expand_more"
+          class="text-xs! w-3! h-3! -mr-0.5 opacity-60 mb-1"
+        ></mat-icon>
       </button>
 
       <!-- Type Dropdown -->
@@ -122,7 +128,7 @@
         cdkOverlayOrigin
         type="button"
         (click)="toggleDatesMenu($event)"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer select-none border"
+        class="inline-flex items-center gap-1.5 px-3 py-1.25 rounded-md text-xs font-medium transition cursor-pointer select-none border"
         [class]="
           !ds
             ? 'bg-slate-100 dark:bg-[#282e33] hover:bg-slate-200 dark:hover:bg-[#333c43] text-slate-700 dark:text-[#b6c2cf] border-transparent'
@@ -148,7 +154,7 @@
                     ? 'warning'
                     : 'schedule'
           "
-          class="text-xs! w-3.5! h-3.5!"
+          class="text-xs! w-3.5! h-3.5! mb-1"
           [class]="
             !ds
               ? 'text-slate-400'
@@ -188,12 +194,12 @@
       <button
         type="button"
         (click)="toggleMembersMenu($event)"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-100 dark:bg-[#282e33] hover:bg-slate-200 dark:hover:bg-[#333c43] text-slate-700 dark:text-[#b6c2cf] text-xs font-medium transition cursor-pointer select-none"
+        class="inline-flex items-center gap-1.5 px-3 py-1.25 rounded-md bg-slate-100 dark:bg-[#282e33] hover:bg-slate-200 dark:hover:bg-[#333c43] text-slate-700 dark:text-[#b6c2cf] text-xs font-medium transition cursor-pointer select-none"
         title="Thành viên phụ trách"
       >
         <mat-icon
           fontIcon="person_outline"
-          class="text-xs! w-3.5! h-3.5! text-slate-400"
+          class="text-xs! w-3.5! h-3.5! text-slate-400 mb-1"
         ></mat-icon>
         <span>
           @if (assigneeName()) {
@@ -317,7 +323,7 @@
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer select-none bg-slate-100 hover:bg-slate-200 dark:bg-[#282e33] dark:hover:bg-[#333c43] text-slate-700 dark:text-[#b6c2cf] border border-slate-200/80 dark:border-[#38414a]"
         title="Điểm độ phức tạp (Story Points)"
       >
-        <mat-icon fontIcon="bolt" class="text-xs! w-3.5! h-3.5! text-amber-500"></mat-icon>
+        <mat-icon fontIcon="bolt" class="text-xs! w-3.5! h-3.5! text-amber-500 mb-0.5"></mat-icon>
         <span class="font-semibold">
           @if (storyPoints() !== null && storyPoints() !== undefined) {
             {{ storyPoints() }} pts
@@ -325,7 +331,10 @@
             Story Points
           }
         </span>
-        <mat-icon fontIcon="expand_more" class="text-xs! w-3! h-3! -mr-0.5 opacity-60"></mat-icon>
+        <mat-icon
+          fontIcon="expand_more"
+          class="text-xs! w-3! h-3! -mr-0.5 opacity-60 mb-1"
+        ></mat-icon>
       </button>
 
       <!-- Story Points Dropdown -->

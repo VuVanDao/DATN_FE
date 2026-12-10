@@ -1,4 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import { MyBoardItem, MyBoards } from '../../../domain/models/project.model';
 import { GetMyBoardsUseCase } from '../../board/get-my-boards.use-case';
 import { UpdateBoardPreferenceUseCase } from '../../board/update-board-preference.use-case';
@@ -18,6 +19,7 @@ export class MyBoardsSlice {
   private readonly requests = inject(StoreRequestRunner);
   private readonly notifications = inject(NotificationService);
 
+  private readonly loadCancel$ = new Subject<void>();
   private readonly myBoardsSignal = signal<MyBoards>({ recentBoards: [], pinnedBoards: [] });
   private readonly isLoadingMyBoardsSignal = signal<boolean>(false);
 
@@ -25,9 +27,11 @@ export class MyBoardsSlice {
   readonly isLoadingMyBoards = this.isLoadingMyBoardsSignal.asReadonly();
 
   loadMyBoards(limit?: number): void {
+    this.loadCancel$.next();
     this.requests.run({
       loading: this.isLoadingMyBoardsSignal,
       request$: this.getMyBoardsUseCase.execute(limit),
+      cancel$: this.loadCancel$,
       fallbackErrorMessage: 'Không thể tải danh sách bảng gần đây.',
       toastOnError: false,
       onSuccess: (data) => {
@@ -95,6 +99,7 @@ export class MyBoardsSlice {
   }
 
   clear(): void {
+    this.loadCancel$.next();
     this.myBoardsSignal.set({ recentBoards: [], pinnedBoards: [] });
   }
 }

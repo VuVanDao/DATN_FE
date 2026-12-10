@@ -64,130 +64,94 @@ export class BoardRealtimeSlice {
   }
 
   private setupRealtimeListeners(): void {
-    this.boardRealtimeService?.columnsReordered$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteColumnsReordered(message),
-      });
+    this.boardRealtimeService?.columnsReordered$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteColumnsReordered(message),
+    });
 
-    this.boardRealtimeService?.cardMoved$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteCardMoved(message),
-      });
+    this.boardRealtimeService?.cardMoved$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteCardMoved(message),
+    });
 
-    this.boardRealtimeService?.columnCreated$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteColumnCreated(message),
-      });
+    this.boardRealtimeService?.columnCreated$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteColumnCreated(message),
+    });
 
-    this.boardRealtimeService?.columnUpdated$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteColumnUpdated(message),
-      });
+    this.boardRealtimeService?.columnUpdated$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteColumnUpdated(message),
+    });
 
-    this.boardRealtimeService?.columnDeleted$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteColumnDeleted(message),
-      });
+    this.boardRealtimeService?.columnDeleted$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteColumnDeleted(message),
+    });
 
-    this.boardRealtimeService?.cardCreated$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteCardCreated(message),
-      });
+    this.boardRealtimeService?.cardCreated$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteCardCreated(message),
+    });
 
-    this.boardRealtimeService?.cardUpdated$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteCardUpdated(message),
-      });
+    this.boardRealtimeService?.cardUpdated$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteCardUpdated(message),
+    });
 
-    this.boardRealtimeService?.cardDeleted$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteCardDeleted(message),
-      });
+    this.boardRealtimeService?.cardDeleted$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteCardDeleted(message),
+    });
 
-    this.boardRealtimeService?.sprintStarted$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteSprintStarted(message),
-      });
+    this.boardRealtimeService?.sprintStarted$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteSprintStarted(message),
+    });
 
-    this.boardRealtimeService?.sprintUpdated$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteSprintUpdated(message),
-      });
+    this.boardRealtimeService?.sprintUpdated$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteSprintUpdated(message),
+    });
 
-    this.boardRealtimeService?.sprintCompleted$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteSprintCompleted(message),
-      });
+    this.boardRealtimeService?.sprintCompleted$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteSprintCompleted(message),
+    });
 
-    this.boardRealtimeService?.sprintDeleted$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteSprintDeleted(message),
-      });
+    this.boardRealtimeService?.sprintDeleted$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteSprintDeleted(message),
+    });
 
-    this.boardRealtimeService?.cardSprintChanged$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteCardSprintChanged(message),
-      });
+    this.boardRealtimeService?.cardSprintChanged$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteCardSprintChanged(message),
+    });
 
-    this.boardRealtimeService?.cardDependencyAdded$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) =>
-          this.handleRemoteCardDependencyChanged(
-            message.boardId,
-            message.blockedCardId,
-            message.blockingCardId,
-          ),
-      });
+    this.boardRealtimeService?.cardDependencyAdded$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) =>
+        this.handleRemoteCardDependencyChanged(
+          message.boardId,
+          message.blockedCardId,
+          message.blockingCardId,
+        ),
+    });
 
-    this.boardRealtimeService?.cardDependencyRemoved$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) =>
-          this.handleRemoteCardDependencyChanged(
-            message.boardId,
-            message.blockedCardId,
-            message.blockingCardId,
-          ),
-      });
+    this.boardRealtimeService?.cardDependencyRemoved$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) =>
+        this.handleRemoteCardDependencyChanged(
+          message.boardId,
+          message.blockedCardId,
+          message.blockingCardId,
+        ),
+    });
 
-    this.boardRealtimeService?.cardCommentAdded$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (message) => this.handleRemoteCardCommentAdded(message),
-      });
+    this.boardRealtimeService?.cardCommentAdded$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (message) => this.handleRemoteCardCommentAdded(message),
+    });
 
-    this.boardRealtimeService?.reconnected$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          const currentBoard = this.boardDetail.currentBoard();
-          if (currentBoard) {
-            this.silentReloadBoard(currentBoard.slug, currentBoard.projectId);
-          }
-        },
-      });
+    this.boardRealtimeService?.reconnected$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        const currentBoard = this.boardDetail.currentBoard();
+        if (currentBoard) {
+          this.silentReloadBoard(currentBoard.slug, currentBoard.projectId);
+        }
+      },
+    });
 
-    this.authStore?.ended$
-      ?.pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.boardRealtimeService?.stopConnection();
-        },
-      });
+    this.authStore?.ended$?.pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.boardRealtimeService?.stopConnection();
+      },
+    });
   }
 
   private handleRemoteColumnCreated(message: ColumnCreatedMessage): void {
@@ -295,9 +259,9 @@ export class BoardRealtimeSlice {
       return;
     }
 
-    const targetCol = this.boardColumns.columns().find(
-      (c) => c.id.toLowerCase() === message.columnId.toLowerCase(),
-    );
+    const targetCol = this.boardColumns
+      .columns()
+      .find((c) => c.id.toLowerCase() === message.columnId.toLowerCase());
 
     this.boardColumns.updateColumnsLocally((cols) =>
       cols.filter((c) => c.id.toLowerCase() !== message.columnId.toLowerCase()),
@@ -651,8 +615,6 @@ export class BoardRealtimeSlice {
     if (!currentBoard || currentBoard.id.toLowerCase() !== message.boardId.toLowerCase()) {
       return;
     }
-
-    // Echo suppression: bỏ qua sự kiện nếu do chính user hiện tại thao tác (đã được cập nhật optimistic)
     const currentUserId = this.authStore?.currentUser?.()?.id;
     if (
       message.changedByUserId &&
@@ -666,8 +628,6 @@ export class BoardRealtimeSlice {
     if (!currentCols || currentCols.length === 0) {
       return;
     }
-
-    // Tìm thẻ trên toàn bộ các cột hiện tại
     let existingCard: CardSummary | null = null;
     let foundSourceColId: string | null = null;
 
@@ -680,7 +640,6 @@ export class BoardRealtimeSlice {
       }
     }
 
-    // Nếu thẻ không có trong state hiện tại (có thể mới tạo bởi người khác hoặc mất đồng bộ), tự động reload dữ liệu
     if (!existingCard) {
       this.silentReloadBoard(currentBoard.slug, currentBoard.projectId);
       return;
@@ -785,7 +744,10 @@ export class BoardRealtimeSlice {
 
     const sourceColObj = currentCols.find((c) => c.id.toLowerCase() === sourceColId.toLowerCase());
     const targetColObj = currentCols.find((c) => c.id.toLowerCase() === targetColId.toLowerCase());
-    if (sourceColObj?.isDoneColumn !== targetColObj?.isDoneColumn || wasCompleted !== isNowCompleted) {
+    if (
+      sourceColObj?.isDoneColumn !== targetColObj?.isDoneColumn ||
+      wasCompleted !== isNowCompleted
+    ) {
       this.silentReloadBoard(currentBoard.slug, currentBoard.projectId);
     }
 
@@ -810,7 +772,9 @@ export class BoardRealtimeSlice {
     }
 
     this.silentReloadBoard(currentBoard.slug, currentBoard.projectId);
-    this.notifications.info(`Sprint "${message.sprint.name}" vừa được kích hoạt bởi thành viên khác.`);
+    this.notifications.info(
+      `Sprint "${message.sprint.name}" vừa được kích hoạt bởi thành viên khác.`,
+    );
   }
 
   private handleRemoteSprintUpdated(message: SprintUpdatedMessage): void {
@@ -918,7 +882,9 @@ export class BoardRealtimeSlice {
       this.boardColumns.updateColumnsLocally((cols) =>
         cols.map((col) => ({
           ...col,
-          cards: (col.cards || []).filter((c) => c.id.toLowerCase() !== message.card.id.toLowerCase()),
+          cards: (col.cards || []).filter(
+            (c) => c.id.toLowerCase() !== message.card.id.toLowerCase(),
+          ),
         })),
       );
 
@@ -998,7 +964,8 @@ export class BoardRealtimeSlice {
       message.changedByUserId.toLowerCase() === currentUserId!.toLowerCase();
 
     const isViewingThisCard =
-      this.cardDetail.currentCardDetail()?.id.toLowerCase() === message.comment.cardId.toLowerCase();
+      this.cardDetail.currentCardDetail()?.id.toLowerCase() ===
+      message.comment.cardId.toLowerCase();
 
     if (!isOwnAction && !isViewingThisCard) {
       let cardTitle = '';
