@@ -132,6 +132,7 @@
           (loadMore)="workspaceStore.loadMore('members')"
           [workspace]="workspace"
           [isOwner]="isOwner()"
+          [currentUserId]="authStore.currentUser()?.id ?? null"
           (removeMember)="openRemoveMemberModal($event)"
         />
       }

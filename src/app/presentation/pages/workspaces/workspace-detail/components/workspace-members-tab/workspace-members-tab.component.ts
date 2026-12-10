@@ -17,6 +17,7 @@ export class WorkspaceMembersTabComponent {
   @Output() loadMore = new EventEmitter<void>();
   @Input() workspace!: WorkspaceDetail;
   @Input() isOwner = false;
+  @Input() currentUserId: string | null = null;
   @Output() removeMember = new EventEmitter<WorkspaceMember>();
 
   formatRole(role?: string | null): string {
@@ -39,9 +40,20 @@ export class WorkspaceMembersTabComponent {
     return formatRelativeTime(dateString, 'Đang hoạt động');
   }
 
+  isSelf(member: WorkspaceMember): boolean {
+    return (
+      !!this.currentUserId && member.userId.toLowerCase() === this.currentUserId.toLowerCase()
+    );
+  }
+
   canRemove(member: WorkspaceMember): boolean {
     return this.isOwner && member.userId.toLowerCase() !== this.workspace.ownerId.toLowerCase();
   }
+
+  canLeave(member: WorkspaceMember): boolean {
+    return !this.isOwner && this.isSelf(member);
+  }
+
   openModalRemoveMember(member: WorkspaceMember): void {
     this.removeMember.emit(member);
   }
