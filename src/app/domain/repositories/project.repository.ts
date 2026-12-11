@@ -11,6 +11,10 @@ import {
   UpdateProjectMemberJobTitleRequest,
   UpdateProjectRequest,
 } from '../models/project.model';
+import {
+  GetProjectProductivityQuery,
+  ProjectProductivityReport,
+} from '../models/Productivity.model';
 
 export abstract class ProjectRepository {
   abstract createProject(request: CreateProjectRequest): Observable<Project>;
@@ -36,4 +40,9 @@ export abstract class ProjectRepository {
   abstract getProjectRoles(): Observable<ProjectRole[]>;
   abstract getProjectBoards(projectId: string): Observable<Board[]>;
   abstract createBoard(request: CreateBoardRequest): Observable<Board>;
+
+  abstract getProjectProductivity(
+    projectId: string,
+    query?: GetProjectProductivityQuery,
+  ): Observable<ProjectProductivityReport>;
 }

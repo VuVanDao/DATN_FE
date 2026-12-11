@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -16,6 +16,10 @@ import {
 } from '../../domain/models/project.model';
 import { ProjectRepository } from '../../domain/repositories/project.repository';
 import { ApiResponse } from '../dtos/api-response.dto';
+import {
+  GetProjectProductivityQuery,
+  ProjectProductivityReport,
+} from '../../domain/models/Productivity.model';
 
 @Injectable({
   providedIn: 'root',
@@ -115,5 +119,30 @@ export class ProjectHttpRepository implements ProjectRepository {
       type: typeof request.type === 'string' ? (request.type === 'Scrum' ? 1 : 0) : request.type,
     };
     return this.http.post<ApiResponse<Board>>(this.boardUrl, payload).pipe(map((res) => res.data));
+  }
+  getProjectProductivity(
+    projectId: string,
+    query?: GetProjectProductivityQuery,
+  ): Observable<ProjectProductivityReport> {
+    let params = new HttpParams();
+
+    if (query?.boardId) {
+      params = params.set('boardId', query.boardId);
+    }
+    if (query?.sprintId) {
+      params = params.set('sprintId', query.sprintId);
+    }
+    if (query?.fromDate) {
+      params = params.set('fromDate', query.fromDate);
+    }
+    if (query?.toDate) {
+      params = params.set('toDate', query.toDate);
+    }
+
+    return this.http
+      .get<ApiResponse<ProjectProductivityReport>>(`${this.projectUrl}/${projectId}/productivity`, {
+        params,
+      })
+      .pipe(map((res) => res.data));
   }
 }
