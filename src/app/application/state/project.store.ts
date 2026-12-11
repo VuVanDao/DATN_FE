@@ -26,11 +26,6 @@ import { UpdateProjectUseCase } from '../project/update-project.use-case';
 import { NotificationService } from '../shared/notification.service';
 import { BoardStore } from './board.store';
 import { StoreRequestRunner } from './store-request.util';
-import { GetProjectProductivityUseCase } from '../project/get-project-productivity.use-case';
-import {
-  GetProjectProductivityQuery,
-  ProjectProductivityReport,
-} from '../../domain/models/Productivity.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectStore {
@@ -46,7 +41,7 @@ export class ProjectStore {
   private readonly updateProjectMemberRoleUseCase = inject(UpdateProjectMemberRoleUseCase);
   private readonly updateProjectMemberJobTitleUseCase = inject(UpdateProjectMemberJobTitleUseCase);
   private readonly updateBoardPreferenceUseCase = inject(UpdateBoardPreferenceUseCase);
-  private readonly getProductivityUseCase = inject(GetProjectProductivityUseCase);
+
   private readonly boardStore = inject(BoardStore);
 
   private readonly requests = inject(StoreRequestRunner);
@@ -58,7 +53,6 @@ export class ProjectStore {
   private readonly boardsSignal = signal<Board[]>([]);
   private readonly membersSignal = signal<ProjectMember[]>([]);
   private readonly rolesSignal = signal<ProjectRole[]>([]);
-  private readonly reportSignal = signal<ProjectProductivityReport | null>(null);
 
   private readonly loadingSignal = signal<boolean>(false);
   private readonly loadingBoardsSignal = signal<boolean>(false);
@@ -72,14 +66,11 @@ export class ProjectStore {
   private readonly loadingRolesSignal = signal(false);
   private readonly rolesErrorSignal = signal<string | null>(null);
   private readonly errorSignal = signal<string | null>(null);
-  private readonly loadingProductivityReportSignal = signal<boolean>(false);
-  private readonly errorProductivitySignal = signal<string | null>(null);
 
   readonly currentProject = this.projectSignal.asReadonly();
   readonly boards = this.boardsSignal.asReadonly();
   readonly members = this.membersSignal.asReadonly();
   readonly roles = this.rolesSignal.asReadonly();
-  readonly ProductivityReport = this.reportSignal.asReadonly();
 
   readonly isLoading = this.loadingSignal.asReadonly();
   readonly isLoadingBoards = this.loadingBoardsSignal.asReadonly();
@@ -442,23 +433,6 @@ export class ProjectStore {
     if (members) this.membersSignal.set(members);
   }
 
-  loadReport(projectId: string, query?: GetProjectProductivityQuery): void {
-    this.cancel$.next();
-    this.errorProductivitySignal.set(null);
-
-    this.requests.run({
-      loading: this.loadingSignal,
-      cancel$: this.cancel$,
-      request$: this.getProductivityUseCase.execute(projectId, query),
-      fallbackErrorMessage: 'Không thể tải báo cáo năng suất dự án.',
-      onSuccess: (report) => {
-        this.reportSignal.set(report);
-      },
-      onError: (message) => {
-        this.errorSignal.set(message);
-      },
-    });
-  }
   clear(): void {
     this.cancel$.next();
     this.membersReadCancel$.next();
@@ -466,6 +440,5 @@ export class ProjectStore {
     this.boardsSignal.set([]);
     this.membersSignal.set([]);
     this.errorSignal.set(null);
-    this.errorProductivitySignal.set(null);
   }
 }

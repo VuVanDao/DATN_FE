@@ -10,11 +10,7 @@ import { LayoutService } from '../../../layouts/layout.service';
 import { NotificationService } from '../../../../application/shared/notification.service';
 import { ProjectStore } from '../../../../application/state/project.store';
 import { WorkspaceStore } from '../../../../application/state/workspace.store';
-import {
-  Board,
-  Project,
-  ProjectMember,
-} from '../../../../domain/models/project.model';
+import { Board, Project, ProjectMember } from '../../../../domain/models/project.model';
 import { toProjectView } from '../../../view-models/project.view-model';
 import { AddProjectMemberModalComponent } from './components/add-project-member-modal/add-project-member-modal.component';
 import { ChangeProjectMemberModalComponent } from './components/change-project-member-modal/change-project-member-modal.component';
@@ -25,6 +21,7 @@ import { ProjectMembersComponent } from './components/project-members/project-me
 import { ProjectBacklogComponent } from './components/project-backlog/project-backlog.component';
 import { ProjectSettingsModalComponent } from './components/project-settings-modal/project-settings-modal.component';
 import { RemoveProjectMemberModalComponent } from './components/remove-project-member-modal/remove-project-member-modal.component';
+import { ProjectProductivityComponent } from './components/project-productivity/project-productivity.component';
 
 @Component({
   selector: 'app-project-detail-page',
@@ -43,6 +40,7 @@ import { RemoveProjectMemberModalComponent } from './components/remove-project-m
     ProjectMembersComponent,
     ChangeProjectMemberModalComponent,
     RemoveProjectMemberModalComponent,
+    ProjectProductivityComponent,
   ],
   templateUrl: './project-detail.page.html',
 })
@@ -124,7 +122,7 @@ export class ProjectDetailPage implements OnInit {
   readonly canChangeRoleBound = (m: ProjectMember) => this.canChangeRole(m);
 
   // Tab điều hướng chính ('boards' | 'members')
-  readonly activeMainTab = signal<'boards' | 'backlog' | 'members'>('boards');
+  readonly activeMainTab = signal<'boards' | 'backlog' | 'members' | 'productivity'>('boards');
   readonly targetBoardId = signal<string>('');
 
   // Modals Visibility
@@ -160,7 +158,7 @@ export class ProjectDetailPage implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(({ projectKey, workspaceId, tab, boardId }) => {
-        if (tab === 'backlog' || tab === 'members' || tab === 'boards') {
+        if (tab === 'backlog' || tab === 'members' || tab === 'boards' || tab === 'productivity') {
           this.activeMainTab.set(tab);
         }
         this.targetBoardId.set(boardId);
@@ -214,7 +212,9 @@ export class ProjectDetailPage implements OnInit {
 
   openCreateBoardModal(): void {
     if (!this.canManageRoles()) {
-      this.notifications.error('Chỉ Chủ sở hữu Workspace hoặc Trưởng dự án mới có quyền tạo Bảng mới.');
+      this.notifications.error(
+        'Chỉ Chủ sở hữu Workspace hoặc Trưởng dự án mới có quyền tạo Bảng mới.',
+      );
       return;
     }
     this.showCreateBoardModal.set(true);

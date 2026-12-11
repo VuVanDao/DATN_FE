@@ -1,0 +1,434 @@
+<div class="space-y-6">
+  <!-- 1. Thanh bộ lọc linh hoạt (Kanban & Scrum) -->
+  <div
+    class="p-4 md:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4"
+  >
+    <div class="flex flex-wrap items-end gap-3">
+      <!-- Lọc theo Bảng (Board) -->
+      <div class="flex flex-col gap-1 min-w-[220px] flex-1 sm:flex-initial">
+        <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+          Phạm vi bảng
+        </label>
+        <select
+          [ngModel]="selectedBoardId()"
+          (ngModelChange)="onBoardChange($event)"
+          class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          <option value="">Tất cả bảng (Toàn dự án)</option>
+          @for (board of boards(); track board.id) {
+            <option [value]="board.id">{{ board.title }} ({{ board.type }})</option>
+          }
+        </select>
+      </div>
+
+      <!-- Lọc theo Sprint (chỉ hiện khi đang chọn 1 bảng Scrum) -->
+      @if (isSelectedBoardScrum()) {
+        <div class="flex flex-col gap-1 min-w-[240px] flex-1 sm:flex-initial">
+          <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            Sprint (Scrum)
+          </label>
+          <select
+            [ngModel]="selectedSprintId()"
+            (ngModelChange)="onSprintChange($event)"
+            [disabled]="loadingSprints()"
+            class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60"
+          >
+            <option value="">Tất cả Sprint trong khoảng ngày</option>
+            @for (sprint of sprints(); track sprint.id) {
+              <option [value]="sprint.id">
+                {{ sprint.name }} [{{ getSprintStatusLabel(sprint.status) }}]
+              </option>
+            }
+          </select>
+        </div>
+      }
+
+      <!-- Lọc khoảng ngày (Kanban / Toàn dự án / Scrum tổng hợp) -->
+      @if (showDateFilters()) {
+        <div class="flex flex-wrap items-end gap-2">
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Từ ngày</label>
+            <input
+              type="date"
+              [ngModel]="fromDateInput()"
+              (ngModelChange)="fromDateInput.set($event); onDateInputChange()"
+              class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Đến ngày</label>
+            <input
+              type="date"
+              [ngModel]="toDateInput()"
+              (ngModelChange)="toDateInput.set($event); onDateInputChange()"
+              class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+
+        <!-- Nút chọn nhanh 7 / 30 / 90 ngày -->
+        <div class="flex items-center gap-1.5">
+          @for (days of [7, 30, 90]; track days) {
+            <button
+              type="button"
+              (click)="applyDatePreset(days)"
+              class="px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer"
+              [class.bg-indigo-600]="selectedPresetDays() === days"
+              [class.text-white]="selectedPresetDays() === days"
+              [class.bg-slate-100]="selectedPresetDays() !== days"
+              [class.dark:bg-slate-800]="selectedPresetDays() !== days"
+              [class.text-slate-600]="selectedPresetDays() !== days"
+              [class.dark:text-slate-300]="selectedPresetDays() !== days"
+            >
+              {{ days }} ngày
+            </button>
+          }
+        </div>
+      }
+
+      <!-- Nút làm mới -->
+      <button
+        type="button"
+        (click)="fetchReport()"
+        [disabled]="isLoading()"
+        class="ml-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+      >
+        <mat-icon fontIcon="refresh" class="text-base! w-auto! h-auto!"></mat-icon>
+        <span>Làm mới</span>
+      </button>
+    </div>
+
+    <!-- Thanh ngữ cảnh dữ liệu -->
+    @if (report(); as r) {
+      <div
+        class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs"
+      >
+        <span
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold"
+          [class.bg-indigo-50]="r.isTeamView"
+          [class.dark:bg-indigo-500/15]="r.isTeamView"
+          [class.text-indigo-700]="r.isTeamView"
+          [class.dark:text-indigo-300]="r.isTeamView"
+          [class.bg-slate-100]="!r.isTeamView"
+          [class.dark:bg-slate-800]="!r.isTeamView"
+          [class.text-slate-600]="!r.isTeamView"
+          [class.dark:text-slate-300]="!r.isTeamView"
+        >
+          <mat-icon
+            [fontIcon]="r.isTeamView ? 'groups' : 'person'"
+            class="text-sm! w-auto! h-auto!"
+          ></mat-icon>
+          {{ r.isTeamView ? 'Chế độ Quản lý (Toàn nhóm)' : 'Hiệu suất cá nhân của bạn' }}
+        </span>
+
+        <span
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-medium bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+        >
+          <mat-icon fontIcon="database" class="text-sm! w-auto! h-auto!"></mat-icon>
+          {{ getDataSourceLabel(r.dataSource) }}
+        </span>
+
+        @if (r.fromDate && r.toDate) {
+          <span class="text-slate-500 dark:text-slate-400">
+            Kỳ đánh giá: {{ r.fromDate | date: 'dd/MM/yyyy' }} – {{ r.toDate | date: 'dd/MM/yyyy' }}
+          </span>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- 2. Trạng thái Loading / Lỗi -->
+  @if (isLoading()) {
+    <div class="animate-pulse space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="h-28 rounded-2xl bg-slate-200 dark:bg-slate-800"></div>
+        }
+      </div>
+      <div class="h-64 rounded-2xl bg-slate-200 dark:bg-slate-800"></div>
+    </div>
+  } @else if (error(); as err) {
+    <div
+      class="p-6 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-center space-y-2"
+    >
+      <p class="text-sm font-semibold text-rose-700 dark:text-rose-300">{{ err }}</p>
+      <button
+        type="button"
+        (click)="fetchReport()"
+        class="px-4 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer"
+      >
+        Thử lại
+      </button>
+    </div>
+  } @else if (report(); as r) {
+    <!-- 3. 4 Thẻ KPI Tổng quan (ProductivitySummary) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Điểm năng suất TB -->
+      <div
+        class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"
+      >
+        <div
+          class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold"
+        >
+          <span>Điểm năng suất TB</span>
+          <mat-icon fontIcon="insights" class="text-indigo-500 text-lg! w-auto! h-auto!"></mat-icon>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span class="text-3xl font-bold text-slate-900 dark:text-white">
+            {{
+              r.summary.averageProductivityScore !== null ? r.summary.averageProductivityScore : '—'
+            }}
+          </span>
+          <span class="text-xs text-slate-400">/ 100</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          {{ r.summary.evaluatedMemberCount }} thành viên có dữ liệu
+        </p>
+      </div>
+
+      <!-- KPI 2: Tiến độ hoàn thành -->
+      <div
+        class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"
+      >
+        <div
+          class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold"
+        >
+          <span>Tiến độ hoàn thành</span>
+          <mat-icon
+            fontIcon="task_alt"
+            class="text-emerald-500 text-lg! w-auto! h-auto!"
+          ></mat-icon>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-3xl font-bold text-slate-900 dark:text-white">
+            {{ r.summary.completedTasks }} / {{ r.summary.totalAssignedTasks }}
+          </span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          Tỷ lệ TB:
+          {{
+            r.summary.averageCompletionRate !== null ? r.summary.averageCompletionRate + '%' : '—'
+          }}
+        </p>
+      </div>
+
+      <!-- KPI 3: Tỷ lệ đúng hạn TB -->
+      <div
+        class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"
+      >
+        <div
+          class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold"
+        >
+          <span>Tỷ lệ đúng hạn TB</span>
+          <mat-icon fontIcon="schedule" class="text-sky-500 text-lg! w-auto! h-auto!"></mat-icon>
+        </div>
+        <div class="mt-2">
+          <span class="text-3xl font-bold text-slate-900 dark:text-white">
+            {{ r.summary.averageOnTimeRate !== null ? r.summary.averageOnTimeRate + '%' : 'N/A' }}
+          </span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          Dựa trên các công việc có hạn chót
+        </p>
+      </div>
+
+      <!-- KPI 4: Rủi ro quá hạn / Trượt Sprint -->
+      <div
+        class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"
+      >
+        <div
+          class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold"
+        >
+          <span>Cảnh báo tồn đọng</span>
+          <mat-icon
+            fontIcon="warning_amber"
+            class="text-rose-500 text-lg! w-auto! h-auto!"
+          ></mat-icon>
+        </div>
+        <div class="mt-2 flex items-baseline gap-3">
+          <span class="text-3xl font-bold text-rose-600 dark:text-rose-400">
+            {{ r.summary.overdueUnfinishedTasks }}
+          </span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">quá hạn chưa xong</span>
+        </div>
+        @if (showScrumColumns()) {
+          <p class="mt-1 text-xs text-amber-600 dark:text-amber-400 font-medium">
+            {{ r.summary.carryOverTasks }} công việc bị trượt Sprint
+          </p>
+        }
+      </div>
+    </div>
+
+    <!-- 4. Bảng chi tiết năng suất từng thành viên -->
+    <div
+      class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden"
+    >
+      <div
+        class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between"
+      >
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">
+          Chi tiết hiệu suất thành viên
+        </h3>
+        <span class="text-xs text-slate-500 dark:text-slate-400">
+          {{ r.members.length }} thành viên
+        </span>
+      </div>
+
+      @if (r.members.length === 0) {
+        <div class="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+          Không có dữ liệu thành viên để đánh giá trong phạm vi này.
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr
+                class="bg-slate-50 dark:bg-slate-800/50 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800"
+              >
+                <th class="px-5 py-3 font-semibold">Thành viên</th>
+                <th class="px-4 py-3 font-semibold">Hoàn thành</th>
+                <th class="px-4 py-3 font-semibold">Đúng hạn</th>
+                <th class="px-4 py-3 font-semibold">
+                  {{ showScrumColumns() ? 'Trọng số / SP' : 'Trọng số (Priority)' }}
+                </th>
+                <th class="px-4 py-3 font-semibold">Cảnh báo</th>
+                <th class="px-5 py-3 font-semibold text-right">Điểm & Xếp loại</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+              @for (m of r.members; track m.userId) {
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                  <!-- Thành viên -->
+                  <td class="px-5 py-3.5">
+                    <div class="flex items-center gap-3">
+                      @if (m.avatarUrl) {
+                        <img
+                          [src]="m.avatarUrl"
+                          [alt]="m.username"
+                          class="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-slate-700"
+                        />
+                      } @else {
+                        <div
+                          class="w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-xs"
+                        >
+                          {{ getInitial(m.username) }}
+                        </div>
+                      }
+                      <div class="min-w-0">
+                        <div class="font-semibold text-slate-900 dark:text-white truncate">
+                          {{ m.username }}
+                        </div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                          {{ m.jobTitle || m.roleName }}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+
+                  <!-- Hoàn thành -->
+                  <td class="px-4 py-3.5">
+                    <div class="font-semibold text-slate-900 dark:text-white">
+                      {{ m.completedTasks }} / {{ m.totalAssignedTasks }}
+                      <span class="text-xs font-normal text-slate-500"
+                        >({{ m.completionRate }}%)</span
+                      >
+                    </div>
+                    <div
+                      class="mt-1.5 w-28 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"
+                    >
+                      <div
+                        class="h-full rounded-full bg-indigo-600 dark:bg-indigo-400 transition-all"
+                        [style.width.%]="m.completionRate"
+                      ></div>
+                    </div>
+                  </td>
+
+                  <!-- Đúng hạn -->
+                  <td class="px-4 py-3.5">
+                    @if (m.onTimeRate !== null) {
+                      <div class="font-semibold text-slate-900 dark:text-white">
+                        {{ m.onTimeRate }}%
+                      </div>
+                      <div class="text-xs text-slate-500 dark:text-slate-400">
+                        {{ m.completedOnTimeTasks }} đúng · {{ m.completedLateTasks }} trễ
+                      </div>
+                    } @else {
+                      <span class="text-xs text-slate-400">N/A (không có hạn)</span>
+                    }
+                  </td>
+
+                  <!-- Trọng số / Story Points -->
+                  <td class="px-4 py-3.5">
+                    <div class="font-semibold text-slate-900 dark:text-white">
+                      {{ m.completedWeight }} / {{ m.totalAssignedWeight }}
+                      <span class="text-xs font-normal text-slate-500">
+                        ({{ m.weightedCompletionRate }}%)
+                      </span>
+                    </div>
+                    @if (showScrumColumns() && m.totalStoryPoints > 0) {
+                      <div class="text-xs text-indigo-600 dark:text-indigo-400">
+                        {{ m.completedStoryPoints }} / {{ m.totalStoryPoints }} SP
+                      </div>
+                    }
+                  </td>
+
+                  <!-- Cảnh báo -->
+                  <td class="px-4 py-3.5">
+                    <div class="flex flex-wrap gap-1.5">
+                      @if (m.overdueUnfinishedTasks > 0) {
+                        <span
+                          class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
+                        >
+                          Quá hạn: {{ m.overdueUnfinishedTasks }}
+                        </span>
+                      }
+                      @if (showScrumColumns() && m.carryOverTasks > 0) {
+                        <span
+                          class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
+                        >
+                          Trượt Sprint: {{ m.carryOverTasks }}
+                        </span>
+                      }
+                      @if (
+                        m.overdueUnfinishedTasks === 0 &&
+                        (!showScrumColumns() || m.carryOverTasks === 0)
+                      ) {
+                        <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                          Ổn định
+                        </span>
+                      }
+                    </div>
+                  </td>
+
+                  <!-- Điểm & Xếp loại -->
+                  <td class="px-5 py-3.5 text-right">
+                    <div class="inline-flex flex-col items-end gap-1">
+                      <span class="text-base font-bold text-slate-900 dark:text-white">
+                        {{ m.productivityScore !== null ? m.productivityScore : '—' }}
+                      </span>
+                      <span
+                        class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+                        [ngClass]="getLevelBadgeClass(m.level)"
+                      >
+                        {{ getLevelLabel(m.level) }}
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <!-- Chú thích công thức (rất hữu ích khi demo trước Hội đồng) -->
+      <div
+        class="px-5 py-3 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400"
+      >
+        Công thức điểm (0–100): <strong>40%</strong> Tỷ lệ hoàn thành + <strong>40%</strong> Tỷ lệ
+        đúng hạn + <strong>20%</strong> Trọng số hoàn thành (ưu tiên Story Points, mặc định quy từ
+        Priority). Khi không có hạn chót, tự động chuẩn hóa thang 100 theo Hoàn thành & Trọng số.
+      </div>
+    </div>
+  }
+</div>

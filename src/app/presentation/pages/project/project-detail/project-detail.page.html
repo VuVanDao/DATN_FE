@@ -154,6 +154,25 @@
           {{ proj.membersCount || members().length }}
         </span>
       </button>
+
+      <!-- Tab: Ddnash gias nawng suaat -->
+      <button
+        type="button"
+        (click)="activeMainTab.set('productivity')"
+        class="inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition cursor-pointer -mb-px select-none"
+        [class.border-indigo-600]="activeMainTab() === 'productivity'"
+        [class.text-indigo-600]="activeMainTab() === 'productivity'"
+        [class.dark:text-indigo-400]="activeMainTab() === 'productivity'"
+        [class.dark:border-indigo-400]="activeMainTab() === 'productivity'"
+        [class.border-transparent]="activeMainTab() !== 'productivity'"
+        [class.text-slate-500]="activeMainTab() !== 'productivity'"
+        [class.dark:text-slate-400]="activeMainTab() !== 'productivity'"
+        [class.hover:text-slate-900]="activeMainTab() !== 'productivity'"
+        [class.dark:hover:text-white]="activeMainTab() !== 'productivity'"
+      >
+        <mat-icon fontIcon="group" class="text-base! w-auto! h-auto!"></mat-icon>
+        <span>Năng suất</span>
+      </button>
     </div>
 
     <!-- 3. Tab Content Panels -->
@@ -196,6 +215,13 @@
       (addMember)="openAddMemberModal()"
       (changeRole)="openChangeRoleModal($event)"
       (removeMember)="openRemoveMember($event)"
+    />
+    <!-- PANEL 4: Nang suat -->
+    <app-project-productivity
+      class="block"
+      [projectId]="proj.id!"
+      [boards]="boards()"
+      [class.hidden]="activeMainTab() !== 'productivity'"
     />
 
     <!-- Modals -->

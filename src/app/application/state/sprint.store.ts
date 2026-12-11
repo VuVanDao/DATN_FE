@@ -144,13 +144,18 @@ export class SprintStore {
     });
   }
 
-  loadSprints(projectId: string, boardId?: string | null, onSuccess?: () => void): void {
+  loadSprints(
+    projectId: string,
+    boardId?: string | null,
+    onSuccess?: () => void,
+    includeClosed?: boolean,
+  ): void {
     const targetBoardId = boardId !== undefined ? boardId || null : this.currentBoardIdSignal();
     this.currentProjectIdSignal.set(projectId);
     this.currentBoardIdSignal.set(targetBoardId);
     this.requests.run({
       loading: this.loadingSprintsSignal,
-      request$: this.getProjectSprintsUseCase.execute(projectId, targetBoardId),
+      request$: this.getProjectSprintsUseCase.execute(projectId, targetBoardId, includeClosed),
       fallbackErrorMessage: 'Không thể tải danh sách Sprint.',
       onSuccess: (sprints) => {
         this.sprintsSignal.set(sprints);
