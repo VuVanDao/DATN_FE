@@ -12,11 +12,12 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatIconModule } from '@angular/material/icon';
 import { SprintStore } from '../../../../../../application/state/sprint.store';
 import { formatDateForInput } from '../../../../../../shared/utils/date.util';
+import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
 
 @Component({
   selector: 'app-create-sprint-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule],
+  imports: [CommonModule, ReactiveFormsModule, MatIconModule, DateInputComponent],
   templateUrl: './create-sprint-modal.component.html',
 })
 export class CreateSprintModalComponent implements OnChanges {
@@ -86,8 +87,13 @@ export class CreateSprintModalComponent implements OnChanges {
     }
   }
 
+  get isInvalidDateRange(): boolean {
+    const { startDate, endDate } = this.form.getRawValue();
+    return !!startDate && !!endDate && startDate > endDate;
+  }
+
   onSubmit(): void {
-    if (this.form.invalid || !this.projectId || !this.boardId) {
+    if (this.form.invalid || this.isInvalidDateRange || !this.projectId || !this.boardId) {
       this.form.markAllAsTouched();
       return;
     }

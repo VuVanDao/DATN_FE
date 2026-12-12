@@ -4,6 +4,7 @@ import { Component, computed, effect, input, output, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { formatIsoForDateInput } from '../../../../../../../shared/utils/due-date.util';
+import { DateInputComponent } from '../../../../../../shared/components/date-input/date-input.component';
 
 const START_POSITIONS: ConnectedPosition[] = [
   {
@@ -74,7 +75,7 @@ const END_POSITIONS: ConnectedPosition[] = [
 @Component({
   selector: 'app-card-due-date-picker',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, OverlayModule],
+  imports: [CommonModule, FormsModule, MatIconModule, OverlayModule, DateInputComponent],
   templateUrl: './card-due-date-picker.component.html',
 })
 export class CardDueDatePickerComponent {

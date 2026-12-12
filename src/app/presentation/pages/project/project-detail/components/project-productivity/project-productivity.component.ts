@@ -24,11 +24,12 @@ import {
   getSprintStatusLabel,
 } from '../../../../../../shared/utils/productivity-report-helper';
 import { ProductivityStore } from '../../../../../../application/state/productivity.store';
+import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
 
 @Component({
   selector: 'app-project-productivity',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule],
+  imports: [CommonModule, FormsModule, MatIconModule, DateInputComponent],
   templateUrl: './project-productivity.component.html',
 })
 export class ProjectProductivityComponent implements OnDestroy, OnChanges {
@@ -115,7 +116,7 @@ export class ProjectProductivityComponent implements OnDestroy, OnChanges {
 
   fetchReport(): void {
     const pid = this.projectId();
-    if (!pid) return;
+    if (!pid || this.dateRangeError()) return;
 
     const query: GetProjectProductivityQuery = {};
 
@@ -173,11 +174,6 @@ export class ProjectProductivityComponent implements OnDestroy, OnChanges {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
-  }
-  formatDisplayDate(value: string): string {
-    if (!value) return 'Chọn ngày';
-    const [year, month, day] = value.split('-');
-    return `${day}/${month}/${year}`;
   }
   getDataSourceLabel(source: string): string {
     return getDataSourceLabel(source as any);

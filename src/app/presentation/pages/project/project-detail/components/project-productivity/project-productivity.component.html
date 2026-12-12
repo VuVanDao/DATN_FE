@@ -46,56 +46,26 @@
       <!-- Lọc khoảng ngày  -->
       @if (showDateFilters()) {
         <div class="flex flex-wrap items-end gap-2">
-          <div class="flex flex-col gap-1">
+          <div class="flex flex-col gap-1 min-w-36.25">
             <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Từ ngày</label>
-            <div
-              (click)="fromPicker.showPicker()"
-              class="relative flex items-center justify-between gap-3 min-w-36.25 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm text-slate-900 dark:text-white cursor-pointer hover:border-indigo-400 transition"
-              [class.border-rose-500]="!!dateRangeError()"
-              [class.border-slate-200]="!dateRangeError()"
-              [class.dark:border-slate-700]="!dateRangeError()"
-            >
-              <span>{{ formatDisplayDate(fromDateInput()) }}</span>
-              <mat-icon
-                fontIcon="calendar_today"
-                class="text-base! w-auto! h-auto! text-slate-400"
-              ></mat-icon>
-              <input
-                #fromPicker
-                type="date"
-                [max]="toDateInput() || null"
-                [ngModel]="fromDateInput()"
-                (ngModelChange)="fromDateInput.set($event); onDateInputChange()"
-                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-            </div>
+            <app-date-input
+              [max]="toDateInput() || null"
+              [hasError]="!!dateRangeError()"
+              [ngModel]="fromDateInput()"
+              (ngModelChange)="fromDateInput.set($event); onDateInputChange()"
+            />
           </div>
-          <div class="flex flex-col gap-1">
+          <div class="flex flex-col gap-1 min-w-36.25">
             <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Đến ngày</label>
-            <div
-              (click)="toPicker.showPicker()"
-              class="relative flex items-center justify-between gap-3 min-w-36.25 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm text-slate-900 dark:text-white cursor-pointer hover:border-indigo-400 transition"
-              [class.border-rose-500]="!!dateRangeError()"
-              [class.border-slate-200]="!dateRangeError()"
-              [class.dark:border-slate-700]="!dateRangeError()"
-            >
-              <span>{{ formatDisplayDate(toDateInput()) }}</span>
-              <mat-icon
-                fontIcon="calendar_today"
-                class="text-base! w-auto! h-auto! text-slate-400"
-              ></mat-icon>
-              <input
-                #toPicker
-                type="date"
-                [min]="fromDateInput() || null"
-                [ngModel]="toDateInput()"
-                (ngModelChange)="toDateInput.set($event); onDateInputChange()"
-                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-            </div>
+            <app-date-input
+              [min]="fromDateInput() || null"
+              [hasError]="!!dateRangeError()"
+              [ngModel]="toDateInput()"
+              (ngModelChange)="toDateInput.set($event); onDateInputChange()"
+            />
           </div>
           @if (dateRangeError(); as dateErr) {
-            <p class="text-xs font-medium text-rose-600 dark:text-rose-400">
+            <p class="w-full text-xs font-medium text-rose-600 dark:text-rose-400">
               {{ dateErr }}
             </p>
           }

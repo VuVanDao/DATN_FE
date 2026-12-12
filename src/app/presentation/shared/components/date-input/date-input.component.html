@@ -1,0 +1,49 @@
+<div
+  (click)="openPicker(nativePicker)"
+  class="relative flex items-center justify-between gap-2 w-full bg-slate-50 dark:bg-slate-800/80 border transition select-none"
+  [class.px-2.5]="size() === 'sm'"
+  [class.py-1.5]="size() === 'sm'"
+  [class.rounded-lg]="size() === 'sm'"
+  [class.text-xs]="size() === 'sm'"
+  [class.px-3]="size() === 'md'"
+  [class.py-2]="size() === 'md'"
+  [class.rounded-xl]="size() === 'md'"
+  [class.text-sm]="size() === 'md'"
+  [class.border-rose-500]="hasError()"
+  [class.border-slate-200]="!hasError()"
+  [class.dark:border-slate-700]="!hasError()"
+  [class.hover:border-indigo-400]="!isDisabled() && !hasError()"
+  [class.cursor-pointer]="!isDisabled()"
+  [class.opacity-60]="isDisabled()"
+  [class.cursor-not-allowed]="isDisabled()"
+>
+  <span
+    class="truncate"
+    [class.text-slate-900]="!!displayValue()"
+    [class.dark:text-white]="!!displayValue()"
+    [class.text-slate-400]="!displayValue()"
+    [class.dark:text-slate-500]="!displayValue()"
+  >
+    {{ displayValue() || placeholder() }}
+  </span>
+
+  <mat-icon
+    fontIcon="calendar_today"
+    class="shrink-0 text-slate-400 w-auto! h-auto!"
+    [class.text-sm!]="size() === 'sm'"
+    [class.text-base!]="size() === 'md'"
+  ></mat-icon>
+
+  <input
+    #nativePicker
+    type="date"
+    [min]="min() || null"
+    [max]="max() || null"
+    [disabled]="isDisabled()"
+    [ngModel]="internalValue()"
+    (ngModelChange)="onNativeChange($event)"
+    class="absolute inset-0 w-full h-full opacity-0"
+    [class.cursor-pointer]="!isDisabled()"
+    [class.cursor-not-allowed]="isDisabled()"
+  />
+</div>

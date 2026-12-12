@@ -13,11 +13,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { SprintStore } from '../../../../../../application/state/sprint.store';
 import { SprintSummary } from '../../../../../../domain/models/sprint.model';
 import { formatDateForInput } from '../../../../../../shared/utils/date.util';
+import { DateInputComponent } from '../../../../../shared/components/date-input/date-input.component';
 
 @Component({
   selector: 'app-edit-sprint-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule],
+  imports: [CommonModule, ReactiveFormsModule, MatIconModule, DateInputComponent],
   templateUrl: './edit-sprint-modal.component.html',
 })
 export class EditSprintModalComponent implements OnChanges {
@@ -87,8 +88,13 @@ export class EditSprintModalComponent implements OnChanges {
     }
   }
 
+  get isInvalidDateRange(): boolean {
+    const { startDate, endDate } = this.form.getRawValue();
+    return !!startDate && !!endDate && startDate > endDate;
+  }
+
   onSubmit(): void {
-    if (this.form.invalid || !this.sprint || !this.projectId) {
+    if (this.form.invalid || this.isInvalidDateRange || !this.sprint || !this.projectId) {
       this.form.markAllAsTouched();
       return;
     }
