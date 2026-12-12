@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { merge, Subject } from 'rxjs';
 import { GetAdminLoginHistoriesUseCase } from '../../../../application/admin/get-admin-login-histories.use-case';
 import { RevokeUserSessionsUseCase } from '../../../../application/admin/revoke-user-sessions.use-case';
 import { NotificationService } from '../../../../application/shared/notification.service';
+import { StoreRequestRunner } from '../../../../application/state/store-request.util';
 import { AdminLoginHistoryItem } from '../../../../domain/models/admin.model';
 import { LayoutService } from '../../../layouts/layout.service';
 
@@ -17,53 +19,62 @@ export type LoginStatusFilter = 'all' | 'success' | 'failed';
   imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule],
   templateUrl: './admin-security.page.html',
 })
-export class AdminSecurityPage implements OnInit {
+export class AdminSecurityPage implements OnInit, OnDestroy {
   private readonly getLoginHistoriesUseCase = inject(GetAdminLoginHistoriesUseCase);
   private readonly revokeUserSessionsUseCase = inject(RevokeUserSessionsUseCase);
+  private readonly requests = inject(StoreRequestRunner);
   private readonly layoutService = inject(LayoutService);
   private readonly notifications = inject(NotificationService);
 
+  private readonly cancel$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
+
   readonly logs = signal<AdminLoginHistoryItem[]>([]);
   readonly isLoading = signal<boolean>(false);
+  private readonly isRevokingSignal = signal<boolean>(false);
   readonly revokingUserId = signal<string | null>(null);
 
   readonly searchQuery = signal<string>('');
   readonly statusFilter = signal<LoginStatusFilter>('all');
   readonly pageIndex = signal<number>(1);
-  readonly pageSize = signal<number>(10);
+  readonly pageSize = 15;
   readonly totalCount = signal<number>(0);
   readonly totalPages = signal<number>(1);
-
-  private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
     this.layoutService.setSidebar('admin');
     this.loadLogs();
   }
 
+  ngOnDestroy(): void {
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.cancel$.next();
+    this.cancel$.complete();
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   loadLogs(): void {
-    this.isLoading.set(true);
+    this.cancel$.next();
     const filter = this.statusFilter();
-    this.getLoginHistoriesUseCase
-      .execute({
+    this.requests.run({
+      loading: this.isLoading,
+      request$: this.getLoginHistoriesUseCase.execute({
         search: this.searchQuery() || undefined,
         isSuccess: filter === 'all' ? undefined : filter === 'success',
         pageIndex: this.pageIndex(),
-        pageSize: this.pageSize(),
-      })
-      .subscribe({
-        next: (res) => {
-          this.logs.set(res.items || []);
-          this.totalCount.set(res.totalCount);
-          this.pageIndex.set(Math.max(1, res.pageIndex));
-          this.totalPages.set(Math.max(1, res.totalPages));
-          this.isLoading.set(false);
-        },
-        error: () => {
-          this.isLoading.set(false);
-          this.notifications.error('Không thể tải nhật ký đăng nhập hệ thống.');
-        },
-      });
+        pageSize: this.pageSize,
+      }),
+      cancel$: merge(this.cancel$, this.destroy$),
+      fallbackErrorMessage: 'Không thể tải nhật ký đăng nhập hệ thống.',
+      onSuccess: (res) => {
+        this.logs.set(res.items || []);
+        this.totalCount.set(res.totalCount);
+        this.pageIndex.set(Math.max(1, res.pageIndex));
+        this.totalPages.set(Math.max(1, res.totalPages));
+      },
+    });
   }
 
   onSearchChange(value: string): void {
@@ -89,15 +100,19 @@ export class AdminSecurityPage implements OnInit {
   }
 
   revokeSessions(log: AdminLoginHistoryItem): void {
-    if (!log.userId || this.revokingUserId()) return;
+    if (!log.userId || this.isRevokingSignal()) return;
     const label = log.username || log.emailAttempted;
     if (!confirm(`Thu hồi toàn bộ phiên đăng nhập đang hoạt động của "${label}"?`)) {
       return;
     }
 
     this.revokingUserId.set(log.userId);
-    this.revokeUserSessionsUseCase.execute(log.userId).subscribe({
-      next: (count) => {
+    this.requests.run({
+      loading: this.isRevokingSignal,
+      request$: this.revokeUserSessionsUseCase.execute(log.userId),
+      cancel$: this.destroy$,
+      fallbackErrorMessage: 'Không thể thu hồi phiên đăng nhập.',
+      onSuccess: (count) => {
         this.revokingUserId.set(null);
         if (count > 0) {
           this.notifications.success(`Đã thu hồi ${count} phiên đăng nhập của "${label}".`);
@@ -105,9 +120,8 @@ export class AdminSecurityPage implements OnInit {
           this.notifications.info(`"${label}" hiện không có phiên đăng nhập nào đang hoạt động.`);
         }
       },
-      error: () => {
+      onError: () => {
         this.revokingUserId.set(null);
-        this.notifications.error('Không thể thu hồi phiên đăng nhập.');
       },
     });
   }

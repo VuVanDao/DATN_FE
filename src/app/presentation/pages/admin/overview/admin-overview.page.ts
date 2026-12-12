@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { merge, Subject } from 'rxjs';
 import { GetAdminOverviewUseCase } from '../../../../application/admin/get-admin-overview.use-case';
-import { NotificationService } from '../../../../application/shared/notification.service';
+import { StoreRequestRunner } from '../../../../application/state/store-request.util';
 import { AdminOverview } from '../../../../domain/models/admin.model';
 import { LayoutService } from '../../../layouts/layout.service';
 
@@ -13,10 +14,13 @@ import { LayoutService } from '../../../layouts/layout.service';
   imports: [CommonModule, MatIconModule, RouterLink],
   templateUrl: './admin-overview.page.html',
 })
-export class AdminOverviewPage implements OnInit {
+export class AdminOverviewPage implements OnInit, OnDestroy {
   private readonly getOverviewUseCase = inject(GetAdminOverviewUseCase);
+  private readonly requests = inject(StoreRequestRunner);
   private readonly layoutService = inject(LayoutService);
-  private readonly notifications = inject(NotificationService);
+
+  private readonly cancel$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   readonly overview = signal<AdminOverview | null>(null);
   readonly isLoading = signal<boolean>(false);
@@ -26,17 +30,21 @@ export class AdminOverviewPage implements OnInit {
     this.loadOverview();
   }
 
+  ngOnDestroy(): void {
+    this.cancel$.next();
+    this.cancel$.complete();
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   loadOverview(): void {
-    this.isLoading.set(true);
-    this.getOverviewUseCase.execute().subscribe({
-      next: (data) => {
-        this.overview.set(data);
-        this.isLoading.set(false);
-      },
-      error: () => {
-        this.isLoading.set(false);
-        this.notifications.error('Không thể tải thống kê tổng quan hệ thống.');
-      },
+    this.cancel$.next();
+    this.requests.run({
+      loading: this.isLoading,
+      request$: this.getOverviewUseCase.execute(),
+      cancel$: merge(this.cancel$, this.destroy$),
+      fallbackErrorMessage: 'Không thể tải thống kê tổng quan hệ thống.',
+      onSuccess: (data) => this.overview.set(data),
     });
   }
 
