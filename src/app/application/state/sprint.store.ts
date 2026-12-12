@@ -3,7 +3,7 @@ import { forkJoin, Subject } from 'rxjs';
 import { CardSummary } from '../../domain/models/board-detail.model';
 import {
   CompleteSprintRequest,
-  CreateBacklogCardRequest,
+  CreateProductBacklogItemRequest,
   CreateSprintRequest,
   ProjectBacklog,
   SprintSummary,
@@ -13,10 +13,10 @@ import {
 import { BoardRealtimeService } from '../../infrastructure/realtime/board-realtime.service';
 import { AuthStore } from './auth.store';
 import { CompleteSprintUseCase } from '../sprint/complete-sprint.use-case';
-import { CreateBacklogCardUseCase } from '../sprint/create-backlog-card.use-case';
+import { CreateProductBacklogItemUseCase } from '../sprint/create-product-backlog-item.use-case';
 import { CreateSprintUseCase } from '../sprint/create-sprint.use-case';
 import { DeleteSprintUseCase } from '../sprint/delete-sprint.use-case';
-import { GetProjectBacklogCardsUseCase } from '../sprint/get-project-backlog-cards.use-case';
+import { GetProjectProductBacklogItemsUseCase } from '../sprint/get-project-product-backlog-items.use-case';
 import { GetProjectSprintsUseCase } from '../sprint/get-project-sprints.use-case';
 import { MoveCardToSprintUseCase } from '../sprint/move-card-to-sprint.use-case';
 import { StartSprintUseCase } from '../sprint/start-sprint.use-case';
@@ -27,14 +27,14 @@ import { StoreRequestRunner } from './store-request.util';
 @Injectable({ providedIn: 'root' })
 export class SprintStore {
   private readonly getProjectSprintsUseCase = inject(GetProjectSprintsUseCase);
-  private readonly getProjectBacklogCardsUseCase = inject(GetProjectBacklogCardsUseCase);
+  private readonly getProjectProductBacklogItemsUseCase = inject(GetProjectProductBacklogItemsUseCase);
   private readonly createSprintUseCase = inject(CreateSprintUseCase);
   private readonly updateSprintUseCase = inject(UpdateSprintUseCase);
   private readonly deleteSprintUseCase = inject(DeleteSprintUseCase);
   private readonly moveCardToSprintUseCase = inject(MoveCardToSprintUseCase);
   private readonly startSprintUseCase = inject(StartSprintUseCase);
   private readonly completeSprintUseCase = inject(CompleteSprintUseCase);
-  private readonly createBacklogCardUseCase = inject(CreateBacklogCardUseCase);
+  private readonly createProductBacklogItemUseCase = inject(CreateProductBacklogItemUseCase);
   private readonly notifications = inject(NotificationService);
   private readonly requests = inject(StoreRequestRunner);
   private readonly boardRealtimeService = inject(BoardRealtimeService);
@@ -44,11 +44,11 @@ export class SprintStore {
   private readonly currentProjectIdSignal = signal<string>('');
   private readonly currentBoardIdSignal = signal<string | null>(null);
   private readonly sprintsSignal = signal<SprintSummary[]>([]);
-  private readonly backlogCardsSignal = signal<CardSummary[]>([]);
+  private readonly productBacklogItemsSignal = signal<CardSummary[]>([]);
 
   private readonly loadingBacklogSignal = signal<boolean>(false);
   private readonly loadingSprintsSignal = signal<boolean>(false);
-  private readonly loadingBacklogCardsSignal = signal<boolean>(false);
+  private readonly loadingProductBacklogItemsSignal = signal<boolean>(false);
 
   private readonly creatingSprintSignal = signal<boolean>(false);
   private readonly updatingSprintSignal = signal<boolean>(false);
@@ -60,7 +60,7 @@ export class SprintStore {
 
   // Expose independent Sprint & Backlog collections
   readonly sprints = this.sprintsSignal.asReadonly();
-  readonly backlogCards = this.backlogCardsSignal.asReadonly();
+  readonly productBacklogItems = this.productBacklogItemsSignal.asReadonly();
   readonly currentBoardId = this.currentBoardIdSignal.asReadonly();
 
   readonly activeSprint = computed<SprintSummary | null>(() => {
@@ -76,9 +76,9 @@ export class SprintStore {
     const projectId = this.currentProjectIdSignal();
     const boardId = this.currentBoardIdSignal();
     const sprints = this.sprintsSignal();
-    const cards = this.backlogCardsSignal();
+    const items = this.productBacklogItemsSignal();
 
-    if (!projectId && sprints.length === 0 && cards.length === 0) {
+    if (!projectId && sprints.length === 0 && items.length === 0) {
       return null;
     }
 
@@ -87,9 +87,9 @@ export class SprintStore {
       boardId,
       activeSprint: this.activeSprint(),
       futureSprints: this.futureSprints(),
-      backlogCards: cards,
-      backlogTotalCards: cards.length,
-      backlogTotalStoryPoints: cards.reduce((acc, c) => acc + (c.storyPoints || 0), 0),
+      productBacklogItems: items,
+      productBacklogTotalItems: items.length,
+      productBacklogTotalStoryPoints: items.reduce((acc, c) => acc + (c.storyPoints || 0), 0),
     };
   });
 
@@ -97,11 +97,11 @@ export class SprintStore {
     () =>
       this.loadingBacklogSignal() ||
       this.loadingSprintsSignal() ||
-      this.loadingBacklogCardsSignal(),
+      this.loadingProductBacklogItemsSignal(),
   );
 
   readonly isLoadingSprints = this.loadingSprintsSignal.asReadonly();
-  readonly isLoadingBacklogCards = this.loadingBacklogCardsSignal.asReadonly();
+  readonly isLoadingProductBacklogItems = this.loadingProductBacklogItemsSignal.asReadonly();
 
   readonly isCreatingSprint = this.creatingSprintSignal.asReadonly();
   readonly isUpdatingSprint = this.updatingSprintSignal.asReadonly();
@@ -130,13 +130,13 @@ export class SprintStore {
       loading: this.loadingBacklogSignal,
       request$: forkJoin({
         sprints: this.getProjectSprintsUseCase.execute(projectId, targetBoardId),
-        cards: this.getProjectBacklogCardsUseCase.execute(projectId, targetBoardId),
+        items: this.getProjectProductBacklogItemsUseCase.execute(projectId, targetBoardId),
       }),
       cancel$: this.cancel$,
       fallbackErrorMessage: 'Không thể tải dữ liệu Backlog của dự án.',
-      onSuccess: ({ sprints, cards }) => {
+      onSuccess: ({ sprints, items }) => {
         this.sprintsSignal.set(sprints);
-        this.backlogCardsSignal.set(cards);
+        this.productBacklogItemsSignal.set(items);
       },
       onError: (err) => {
         this.errorSignal.set(err);
@@ -164,16 +164,16 @@ export class SprintStore {
     });
   }
 
-  loadBacklogCards(projectId: string, boardId?: string | null, onSuccess?: () => void): void {
+  loadProductBacklogItems(projectId: string, boardId?: string | null, onSuccess?: () => void): void {
     const targetBoardId = boardId !== undefined ? boardId || null : this.currentBoardIdSignal();
     this.currentProjectIdSignal.set(projectId);
     this.currentBoardIdSignal.set(targetBoardId);
     this.requests.run({
-      loading: this.loadingBacklogCardsSignal,
-      request$: this.getProjectBacklogCardsUseCase.execute(projectId, targetBoardId),
-      fallbackErrorMessage: 'Không thể tải danh sách thẻ Backlog.',
-      onSuccess: (cards) => {
-        this.backlogCardsSignal.set(cards);
+      loading: this.loadingProductBacklogItemsSignal,
+      request$: this.getProjectProductBacklogItemsUseCase.execute(projectId, targetBoardId),
+      fallbackErrorMessage: 'Không thể tải danh sách Product Backlog Items.',
+      onSuccess: (items) => {
+        this.productBacklogItemsSignal.set(items);
         if (onSuccess) onSuccess();
       },
     });
@@ -328,8 +328,8 @@ export class SprintStore {
       });
   }
 
-  createBacklogCard(request: CreateBacklogCardRequest, onSuccess?: () => void): void {
-    this.createBacklogCardUseCase.execute(request).subscribe({
+  createProductBacklogItem(request: CreateProductBacklogItemRequest, onSuccess?: () => void): void {
+    this.createProductBacklogItemUseCase.execute(request).subscribe({
       next: (card) => {
         this.notifications.success(`Đã tạo thành công "${card.title}"`);
         this.loadBacklog(
@@ -354,7 +354,7 @@ export class SprintStore {
     }
     this.cancel$.next();
     this.sprintsSignal.set([]);
-    this.backlogCardsSignal.set([]);
+    this.productBacklogItemsSignal.set([]);
     this.errorSignal.set(null);
   }
 
@@ -471,11 +471,11 @@ export class SprintStore {
 
     forkJoin({
       sprints: this.getProjectSprintsUseCase.execute(projectId, boardId),
-      cards: this.getProjectBacklogCardsUseCase.execute(projectId, boardId),
+      items: this.getProjectProductBacklogItemsUseCase.execute(projectId, boardId),
     }).subscribe({
-      next: ({ sprints, cards }) => {
+      next: ({ sprints, items }) => {
         this.sprintsSignal.set(sprints);
-        this.backlogCardsSignal.set(cards);
+        this.productBacklogItemsSignal.set(items);
       },
       error: (err) => {
         console.warn('[SprintStore] Silent reload backlog failed', err);

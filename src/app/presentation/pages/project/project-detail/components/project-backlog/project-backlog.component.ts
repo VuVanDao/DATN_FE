@@ -33,7 +33,7 @@ import { DeleteSprintModalComponent } from '../delete-sprint-modal/delete-sprint
 import { EditSprintModalComponent } from '../edit-sprint-modal/edit-sprint-modal.component';
 import { StartSprintModalComponent } from '../start-sprint-modal/start-sprint-modal.component';
 import { CompleteSprintModalComponent } from '../complete-sprint-modal/complete-sprint-modal.component';
-import { BacklogCardItemComponent } from './components/backlog-card-item/backlog-card-item.component';
+import { ProductBacklogItemComponent } from './components/product-backlog-item/product-backlog-item.component';
 import { SprintItemComponent } from './components/sprint-item/sprint-item.component';
 
 @Component({
@@ -46,7 +46,7 @@ import { SprintItemComponent } from './components/sprint-item/sprint-item.compon
     MatIconModule,
     CdkDropListGroup,
     CdkDropList,
-    BacklogCardItemComponent,
+    ProductBacklogItemComponent,
     SprintItemComponent,
     CreateSprintModalComponent,
     EditSprintModalComponent,
@@ -128,36 +128,36 @@ export class ProjectBacklogComponent implements OnInit, OnChanges {
   readonly selectedSprintForComplete = signal<SprintSummary | null>(null);
 
   readonly isAddingCardToBacklog = signal<boolean>(false);
-  newBacklogCardTitle = '';
-  newBacklogCardStoryPoints: number | null = null;
+  newProductBacklogItemTitle = '';
+  newProductBacklogItemStoryPoints: number | null = null;
 
   startAddCardToBacklog(): void {
     this.isAddingCardToBacklog.set(true);
-    this.newBacklogCardTitle = '';
-    this.newBacklogCardStoryPoints = null;
+    this.newProductBacklogItemTitle = '';
+    this.newProductBacklogItemStoryPoints = null;
   }
 
   cancelAddCardToBacklog(): void {
     this.isAddingCardToBacklog.set(false);
-    this.newBacklogCardTitle = '';
-    this.newBacklogCardStoryPoints = null;
+    this.newProductBacklogItemTitle = '';
+    this.newProductBacklogItemStoryPoints = null;
   }
 
   confirmAddCardToBacklog(inputEl?: HTMLInputElement): void {
-    const title = this.newBacklogCardTitle.trim();
+    const title = this.newProductBacklogItemTitle.trim();
     const boardId = this.activeBoardId();
     if (!title || !boardId) return;
-    this.sprintStore.createBacklogCard(
+    this.sprintStore.createProductBacklogItem(
       {
         boardId,
         title,
         sprintId: null,
-        storyPoints: this.newBacklogCardStoryPoints ?? undefined,
+        storyPoints: this.newProductBacklogItemStoryPoints ?? undefined,
       },
       () => {
         // Giữ form mở để người dùng tiếp tục tạo liên tục các thẻ khác
-        this.newBacklogCardTitle = '';
-        this.newBacklogCardStoryPoints = null;
+        this.newProductBacklogItemTitle = '';
+        this.newProductBacklogItemStoryPoints = null;
         if (inputEl) {
           setTimeout(() => inputEl.focus(), 0);
         }
@@ -168,7 +168,7 @@ export class ProjectBacklogComponent implements OnInit, OnChanges {
   onAddCardToSprint(sprintId: string, event: { title: string; storyPoints?: number }): void {
     const boardId = this.activeBoardId();
     if (!boardId) return;
-    this.sprintStore.createBacklogCard({
+    this.sprintStore.createProductBacklogItem({
       boardId,
       title: event.title,
       sprintId,
@@ -409,6 +409,6 @@ export class ProjectBacklogComponent implements OnInit, OnChanges {
         if (found) return found;
       }
     }
-    return backlog.backlogCards?.find((c) => c.id === cardId) || null;
+    return backlog.productBacklogItems?.find((c) => c.id === cardId) || null;
   }
 }

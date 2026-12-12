@@ -13,7 +13,7 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { CardSummary } from '../../../../../../../../domain/models/board-detail.model';
 import { SprintSummary } from '../../../../../../../../domain/models/sprint.model';
-import { BacklogCardItemComponent } from '../backlog-card-item/backlog-card-item.component';
+import { ProductBacklogItemComponent } from '../product-backlog-item/product-backlog-item.component';
 import {
   computeDueDateStatus,
   DueDateStatus,
@@ -23,7 +23,7 @@ import { formatDisplayDate } from '../../../../../../../../shared/utils/date.uti
 @Component({
   selector: 'app-sprint-item',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, CdkDropList, BacklogCardItemComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, CdkDropList, ProductBacklogItemComponent],
   templateUrl: './sprint-item.component.html',
   host: {
     class: 'block',

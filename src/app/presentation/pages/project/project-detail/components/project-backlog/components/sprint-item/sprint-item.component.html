@@ -234,7 +234,7 @@
     >
       @if (sprint.cards && sprint.cards.length > 0) {
         @for (card of sprint.cards; track card.id) {
-          <app-backlog-card-item
+          <app-product-backlog-item
             class="block"
             [card]="card"
             [currentSprintId]="sprint.id"

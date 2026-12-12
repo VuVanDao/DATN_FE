@@ -18,17 +18,17 @@ import {
 } from '../../../../../../../../shared/utils/card-ui.util';
 
 @Component({
-  selector: 'app-backlog-card-item',
+  selector: 'app-product-backlog-item',
   standalone: true,
   imports: [CommonModule, MatIconModule, CdkDrag, CdkDragPlaceholder],
-  templateUrl: './backlog-card-item.component.html',
+  templateUrl: './product-backlog-item.component.html',
   host: {
     class: 'block',
     '[class.relative]': 'showQuickMoveMenu()',
     '[class.z-30]': 'showQuickMoveMenu()',
   },
 })
-export class BacklogCardItemComponent {
+export class ProductBacklogItemComponent {
   @Input({ required: true }) card!: CardSummary;
   @Input() currentSprintId: string | null = null;
   @Input() availableSprints: { id: string; name: string }[] = [];

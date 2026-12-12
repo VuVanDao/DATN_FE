@@ -5,7 +5,7 @@ import { environment } from '../../../environments/environment';
 import { CardSummary } from '../../domain/models/board-detail.model';
 import {
   CompleteSprintRequest,
-  CreateBacklogCardRequest,
+  CreateProductBacklogItemRequest,
   CreateSprintRequest,
   MoveCardToSprintRequest,
   ProjectBacklog,
@@ -76,7 +76,7 @@ export class SprintHttpRepository implements SprintRepository {
       .pipe(map((res) => res.data));
   }
 
-  getProjectBacklogCards(projectId: string, boardId?: string | null): Observable<CardSummary[]> {
+  getProjectProductBacklogItems(projectId: string, boardId?: string | null): Observable<CardSummary[]> {
     let url = `${environment.apiUrl}/cards/project/${projectId}/backlog`;
     if (boardId) {
       url += `?boardId=${boardId}`;
@@ -96,7 +96,7 @@ export class SprintHttpRepository implements SprintRepository {
       .pipe(map((res) => res.data));
   }
 
-  createBacklogCard(request: CreateBacklogCardRequest): Observable<CardSummary> {
+  createProductBacklogItem(request: CreateProductBacklogItemRequest): Observable<CardSummary> {
     return this.http
       .post<ApiResponse<CardSummary>>(`${environment.apiUrl}/cards/backlog`, request)
       .pipe(map((res) => res.data));

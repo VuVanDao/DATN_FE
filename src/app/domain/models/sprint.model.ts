@@ -26,9 +26,9 @@ export interface ProjectBacklog {
   defaultScrumColumnId?: string | null;
   activeSprint?: SprintSummary | null;
   futureSprints: SprintSummary[];
-  backlogCards: CardSummary[];
-  backlogTotalCards: number;
-  backlogTotalStoryPoints: number;
+  productBacklogItems: CardSummary[];
+  productBacklogTotalItems: number;
+  productBacklogTotalStoryPoints: number;
 }
 
 export interface CreateSprintRequest {
@@ -63,7 +63,7 @@ export interface MoveCardToSprintRequest {
   newPosition?: number | null;
 }
 
-export interface CreateBacklogCardRequest {
+export interface CreateProductBacklogItemRequest {
   boardId: string;
   title: string;
   description?: string;

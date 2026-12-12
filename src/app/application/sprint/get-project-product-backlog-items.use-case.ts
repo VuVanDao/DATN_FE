@@ -6,10 +6,10 @@ import { SprintRepository } from '../../domain/repositories/sprint.repository';
 @Injectable({
   providedIn: 'root',
 })
-export class GetProjectBacklogCardsUseCase {
+export class GetProjectProductBacklogItemsUseCase {
   private readonly repository = inject(SprintRepository);
 
   execute(projectId: string, boardId?: string | null): Observable<CardSummary[]> {
-    return this.repository.getProjectBacklogCards(projectId, boardId);
+    return this.repository.getProjectProductBacklogItems(projectId, boardId);
   }
 }

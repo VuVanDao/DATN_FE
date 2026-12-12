@@ -246,14 +246,14 @@
             <span
               class="text-xs px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 font-semibold text-slate-700 dark:text-slate-300"
             >
-              {{ backlog.backlogTotalCards }} việc
+              {{ backlog.productBacklogTotalItems }} việc
             </span>
           </div>
 
           <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Tổng điểm:
             <span class="text-indigo-600 dark:text-indigo-400 font-bold"
-              >{{ backlog.backlogTotalStoryPoints }} pts</span
+              >{{ backlog.productBacklogTotalStoryPoints }} pts</span
             >
           </div>
         </div>
@@ -262,13 +262,13 @@
         <div
           cdkDropList
           id="backlog"
-          [cdkDropListData]="backlog.backlogCards || []"
+          [cdkDropListData]="backlog.productBacklogItems || []"
           (cdkDropListDropped)="onCardDrop($event, null)"
           class="p-4 flex flex-col gap-2.5 min-h-24"
         >
-          @if (backlog.backlogCards && backlog.backlogCards.length > 0) {
-            @for (card of backlog.backlogCards; track card.id) {
-              <app-backlog-card-item
+          @if (backlog.productBacklogItems && backlog.productBacklogItems.length > 0) {
+            @for (card of backlog.productBacklogItems; track card.id) {
+              <app-product-backlog-item
                 class="block"
                 [card]="card"
                 [currentSprintId]="null"
@@ -307,10 +307,10 @@
                 class="p-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2.5"
               >
                 <input
-                  #backlogCardInput
+                  #productBacklogItemInput
                   type="text"
-                  [(ngModel)]="newBacklogCardTitle"
-                  (keyup.enter)="confirmAddCardToBacklog(backlogCardInput)"
+                  [(ngModel)]="newProductBacklogItemTitle"
+                  (keyup.enter)="confirmAddCardToBacklog(productBacklogItemInput)"
                   (keyup.escape)="cancelAddCardToBacklog()"
                   placeholder="Cần phải làm gì trong Backlog? (Nhấn Enter để tạo)"
                   class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -322,7 +322,7 @@
                     <input
                       type="number"
                       min="0"
-                      [(ngModel)]="newBacklogCardStoryPoints"
+                      [(ngModel)]="newProductBacklogItemStoryPoints"
                       placeholder="0"
                       class="w-16 px-2 py-1 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
                     />
@@ -337,8 +337,8 @@
                     </button>
                     <button
                       type="button"
-                      (click)="confirmAddCardToBacklog(backlogCardInput)"
-                      [disabled]="!newBacklogCardTitle.trim()"
+                      (click)="confirmAddCardToBacklog(productBacklogItemInput)"
+                      [disabled]="!newProductBacklogItemTitle.trim()"
                       class="px-3 py-1 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-md shadow-xs transition cursor-pointer"
                     >
                       Tạo
