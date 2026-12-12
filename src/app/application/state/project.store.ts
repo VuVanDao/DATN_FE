@@ -427,12 +427,6 @@ export class ProjectStore {
     });
   }
 
-  setMockProject(mock: Project, boards?: Board[], members?: ProjectMember[]): void {
-    this.projectSignal.set(mock);
-    if (boards) this.boardsSignal.set(boards);
-    if (members) this.membersSignal.set(members);
-  }
-
   clear(): void {
     this.cancel$.next();
     this.membersReadCancel$.next();

@@ -1,11 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { environment } from '../../../../../../../environments/environment';
 import { LayoutService } from '../../../../../layouts/layout.service';
 import { NotificationService } from '../../../../../../application/shared/notification.service';
+import { AuthStore } from '../../../../../../application/state/auth.store';
 import { ProjectStore } from '../../../../../../application/state/project.store';
 import { WorkspaceStore } from '../../../../../../application/state/workspace.store';
 import { Project } from '../../../../../../domain/models/project.model';
@@ -48,6 +50,7 @@ describe('Delete project integration', () => {
         { provide: ProjectRepository, useClass: ProjectHttpRepository },
         { provide: BoardRepository, useClass: BoardHttpRepository },
         { provide: WorkspaceStore, useValue: workspace },
+        { provide: AuthStore, useValue: { currentUser: signal(null) } },
         { provide: NotificationService, useValue: notifications },
         { provide: Router, useValue: router },
         { provide: LayoutService, useValue: {} },
@@ -59,16 +62,36 @@ describe('Delete project integration', () => {
     });
     store = TestBed.inject(ProjectStore);
     http = TestBed.inject(HttpTestingController);
-    store.setMockProject(project, [
-      {
-        id: 'board',
-        projectId: project.id,
-        title: 'Board',
-        slug: 'board',
-        type: 'Kanban',
-        createdAt: project.createdAt,
-      },
-    ]);
+    store.getProjectDetail(project.projectKey, project.workspaceId);
+    http
+      .expectOne(
+        `${environment.apiUrl}/project/${project.projectKey}/workspace/${project.workspaceId}`,
+      )
+      .flush({ data: project });
+    http.expectOne(`${environment.apiUrl}/board/project/${project.id}`).flush({
+      data: [
+        {
+          id: 'board',
+          projectId: project.id,
+          title: 'Board',
+          slug: 'board',
+          type: 'Kanban',
+          createdAt: project.createdAt,
+        },
+      ],
+    });
+    http.expectOne(`${deleteUrl}/members`).flush({
+      data: [
+        {
+          userId: project.createdById,
+          username: project.createdByName,
+          email: 'creator@example.com',
+          roleId: 'leader-role',
+          roleName: 'ProjectLeader',
+          joinedAt: project.createdAt,
+        },
+      ],
+    });
     fixture = TestBed.createComponent(ProjectSettingsModalComponent);
     fixture.componentRef.setInput('project', project);
     fixture.componentRef.setInput('isOpen', true);
