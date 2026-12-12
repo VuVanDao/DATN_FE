@@ -176,54 +176,53 @@
     </div>
 
     <!-- 3. Tab Content Panels -->
-    <!-- PANEL 1: QUẢN LÝ BẢNG CÔNG VIỆC -->
-    <app-project-boards
-      class="block"
-      [class.hidden]="activeMainTab() !== 'boards'"
-      [boards]="boards()"
-      [isLoading]="projectStore.isLoadingBoards()"
-      [canCreateBoard]="canManageRoles()"
-      (createBoard)="openCreateBoardModal()"
-      (boardClick)="onBoardClick($event)"
-      (togglePin)="onTogglePin($event)"
-    />
+    @if (activeMainTab() === 'boards') {
+      <!-- PANEL 1: QUẢN LÝ BẢNG CÔNG VIỆC -->
+      <app-project-boards
+        class="block"
+        [boards]="boards()"
+        [isLoading]="projectStore.isLoadingBoards()"
+        [canCreateBoard]="canManageRoles()"
+        (createBoard)="openCreateBoardModal()"
+        (boardClick)="onBoardClick($event)"
+        (togglePin)="onTogglePin($event)"
+      />
+    }
 
-    <!-- PANEL 2: KẾ HOẠCH & BACKLOG (API 1: GET /api/sprint/project/{projectId}/backlog) -->
-    <app-project-backlog
-      class="block"
-      [class.hidden]="activeMainTab() !== 'backlog'"
-      [projectId]="proj.id"
-      [targetBoardId]="targetBoardId()"
-      [canManageSprint]="canManageRoles()"
-      [canMoveCard]="isCurrentMember()"
-      (createBoard)="openCreateBoardModal()"
-    />
+    @if (activeMainTab() === 'backlog') {
+      <!-- PANEL 2: KẾ HOẠCH & BACKLOG (API 1: GET /api/sprint/project/{projectId}/backlog) -->
+      <app-project-backlog
+        class="block"
+        [projectId]="proj.id"
+        [targetBoardId]="targetBoardId()"
+        [canManageSprint]="canManageRoles()"
+        [canMoveCard]="isCurrentMember()"
+        (createBoard)="openCreateBoardModal()"
+      />
+    }
 
+    @if (activeMainTab() === 'members') {
+      <app-project-members
+        class="block"
+        [members]="members()"
+        [totalCount]="proj.membersCount"
+        [currentUserId]="currentUserId()"
+        [isWorkspaceOwner]="isWorkspaceOwner()"
+        [isCurrentLeader]="isCurrentLeader()"
+        [canManageRoles]="canManageRoles()"
+        [isBusy]="isMemberActionBusy()"
+        [canRemoveMemberFn]="canRemoveMemberBound"
+        [canChangeRoleFn]="canChangeRoleBound"
+        (addMember)="openAddMemberModal()"
+        (changeRole)="openChangeRoleModal($event)"
+        (removeMember)="openRemoveMember($event)"
+      />
+    }
     <!-- PANEL 3: DANH SÁCH THÀNH VIÊN -->
-    <app-project-members
-      class="block"
-      [class.hidden]="activeMainTab() !== 'members'"
-      [members]="members()"
-      [totalCount]="proj.membersCount"
-      [currentUserId]="currentUserId()"
-      [isWorkspaceOwner]="isWorkspaceOwner()"
-      [isCurrentLeader]="isCurrentLeader()"
-      [canManageRoles]="canManageRoles()"
-      [isBusy]="isMemberActionBusy()"
-      [canRemoveMemberFn]="canRemoveMemberBound"
-      [canChangeRoleFn]="canChangeRoleBound"
-      (addMember)="openAddMemberModal()"
-      (changeRole)="openChangeRoleModal($event)"
-      (removeMember)="openRemoveMember($event)"
-    />
-    <!-- PANEL 4: Nang suat -->
-    <app-project-productivity
-      class="block"
-      [projectId]="proj.id!"
-      [boards]="boards()"
-      [class.hidden]="activeMainTab() !== 'productivity'"
-    />
-
+    @if (activeMainTab() === 'productivity') {
+      <!-- PANEL 4: Nang suat -->
+      <app-project-productivity class="block" [projectId]="proj.id!" [boards]="boards()" />
+    }
     <!-- Modals -->
     <!-- Modal đổi vai trò / chức danh thành viên -->
     <app-change-project-member-modal

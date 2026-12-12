@@ -2,11 +2,12 @@ import {
   Component,
   computed,
   DestroyRef,
-  effect,
   inject,
   input,
+  OnChanges,
   OnDestroy,
   signal,
+  SimpleChanges,
 } from '@angular/core';
 import { Board } from '../../../../../../domain/models/project.model';
 import { CommonModule } from '@angular/common';
@@ -30,7 +31,7 @@ import { ProductivityStore } from '../../../../../../application/state/productiv
   imports: [CommonModule, FormsModule, MatIconModule],
   templateUrl: './project-productivity.component.html',
 })
-export class ProjectProductivityComponent implements OnDestroy {
+export class ProjectProductivityComponent implements OnDestroy, OnChanges {
   readonly projectId = input.required<string>();
   readonly boards = input<Board[]>([]);
 
@@ -40,7 +41,6 @@ export class ProjectProductivityComponent implements OnDestroy {
 
   readonly selectedBoardId = signal<string>('');
   readonly selectedSprintId = signal<string>('');
-  readonly selectedPresetDays = signal<number | null>(30);
   readonly fromDateInput = signal<string>(this.toDateInputValue(this.daysAgo(30)));
   readonly toDateInput = signal<string>(this.toDateInputValue(new Date()));
 
@@ -69,16 +69,13 @@ export class ProjectProductivityComponent implements OnDestroy {
   // Ẩn bộ lọc ngày khi người dùng đã chọn 1 Sprint cụ thể
   readonly showDateFilters = computed(() => !this.selectedSprintId());
 
-  constructor() {
-    // Tự tải báo cáo lần đầu và khi đổi Project
-    effect(() => {
-      const pid = this.projectId();
-      if (!pid) return;
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['projectId'] && this.projectId()) {
       this.selectedBoardId.set('');
       this.selectedSprintId.set('');
       this.sprints.set([]);
       this.fetchReport();
-    });
+    }
   }
   ngOnDestroy(): void {
     this.ProjectProductivityStore.reset();
@@ -95,18 +92,13 @@ export class ProjectProductivityComponent implements OnDestroy {
 
     this.fetchReport();
   }
+
   onSprintChange(sprintId: string): void {
     this.selectedSprintId.set(sprintId);
     this.fetchReport();
   }
-  applyDatePreset(days: number): void {
-    this.selectedPresetDays.set(days);
-    this.fromDateInput.set(this.toDateInputValue(this.daysAgo(days)));
-    this.toDateInput.set(this.toDateInputValue(new Date()));
-    this.fetchReport();
-  }
+
   onDateInputChange(): void {
-    this.selectedPresetDays.set(null);
     if (this.fromDateInput() && this.toDateInput() && this.fromDateInput() <= this.toDateInput()) {
       this.fetchReport();
     }

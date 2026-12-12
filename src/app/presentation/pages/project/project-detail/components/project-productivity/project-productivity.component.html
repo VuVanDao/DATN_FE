@@ -65,25 +65,6 @@
             />
           </div>
         </div>
-
-        <!-- Nút chọn nhanh 7 / 30 / 90 ngày -->
-        <div class="flex items-center gap-1.5">
-          @for (days of [7, 30, 90]; track days) {
-            <button
-              type="button"
-              (click)="applyDatePreset(days)"
-              class="px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer"
-              [class.bg-indigo-600]="selectedPresetDays() === days"
-              [class.text-white]="selectedPresetDays() === days"
-              [class.bg-slate-100]="selectedPresetDays() !== days"
-              [class.dark:bg-slate-800]="selectedPresetDays() !== days"
-              [class.text-slate-600]="selectedPresetDays() !== days"
-              [class.dark:text-slate-300]="selectedPresetDays() !== days"
-            >
-              {{ days }} ngày
-            </button>
-          }
-        </div>
       }
 
       <!-- Nút làm mới -->
@@ -124,7 +105,6 @@
         <span
           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-medium bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
         >
-          <mat-icon fontIcon="database" class="text-sm! w-auto! h-auto!"></mat-icon>
           {{ getDataSourceLabel(r.dataSource) }}
         </span>
 
