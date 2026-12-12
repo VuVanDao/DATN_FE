@@ -17,7 +17,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { AuthStore } from '../../../../../../../application/state/auth.store';
 import { GetCardActivitiesUseCase } from '../../../../../../../application/board/get-card-activities.use-case';
 import { NotificationService } from '../../../../../../../application/shared/notification.service';
-import { normalizePriority, normalizeWorkType } from '../../../../../../../shared/utils/card-ui.util';
+import {
+  normalizePriority,
+  normalizeWorkType,
+} from '../../../../../../../shared/utils/card-ui.util';
 import {
   formatDateForInput,
   formatDisplayDateTime,
@@ -140,7 +143,11 @@ export class CardDetailModalComponent {
   readonly currentUserAvatar = computed(() => this.currentUser()?.avatarUrl ?? null);
 
   // Activity list
-  readonly activities = signal<CardDetailActivity[]>([]);
+  private readonly rawActivityLogs = signal<ActivityLog[]>([]);
+  readonly activities = computed<CardDetailActivity[]>(() => {
+    const detail = this.cardDetail();
+    return this.rawActivityLogs().map((log) => this.mapActivityLogToDetail(log, detail));
+  });
 
   // Card Dependencies
   readonly blockedBy = signal<CardDependencyItem[]>([]);
@@ -254,6 +261,7 @@ export class CardDetailModalComponent {
     }
 
     // Load Activity Logs
+    this.rawActivityLogs.set([]);
     this.loadActivities(c.id);
   }
 
@@ -262,8 +270,8 @@ export class CardDetailModalComponent {
     this.isLoadingActivities.set(true);
     this.getCardActivitiesUseCase.execute(cardId, 1, 50).subscribe({
       next: (paged) => {
-        const mapped = (paged.items || []).map((log) => this.mapActivityLogToDetail(log));
-        this.activities.set(mapped);
+        if (this.card().id !== cardId) return;
+        this.rawActivityLogs.set(paged.items || []);
         this.isLoadingActivities.set(false);
       },
       error: () => {
@@ -272,7 +280,7 @@ export class CardDetailModalComponent {
     });
   }
 
-  private mapActivityLogToDetail(log: ActivityLog): CardDetailActivity {
+  private mapActivityLogToDetail(log: ActivityLog, detail: CardDetail | null): CardDetailActivity {
     let details: any = null;
     if (log.detailsJson) {
       try {
@@ -291,7 +299,6 @@ export class CardDetailModalComponent {
         actionText = 'đã tạo thẻ này';
         break;
       case 'MovedToColumn':
-      case 'MovedColumn':
         if (details?.fromColumnTitle && details?.toColumnTitle) {
           actionText = `đã chuyển thẻ từ cột "${details.fromColumnTitle}" sang "${details.toColumnTitle}"`;
         } else {
@@ -343,7 +350,7 @@ export class CardDetailModalComponent {
     }
 
     if (isComment && details?.commentId) {
-      const fullComment = this.cardDetail()?.comments?.find(
+      const fullComment = detail?.comments?.find(
         (comm) => comm.id.toLowerCase() === String(details.commentId).toLowerCase(),
       );
       if (fullComment) {
