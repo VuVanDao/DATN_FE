@@ -1,0 +1,263 @@
+<div class="max-w-7xl mx-auto space-y-6 pb-10">
+  <!-- HEADER -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+          Tổng quan hệ thống
+        </h1>
+        <span
+          class="px-2.5 py-0.5 text-xs font-semibold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 rounded-full border border-indigo-200 dark:border-indigo-800/60"
+        >
+          Root Admin
+        </span>
+      </div>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+        Theo dõi nhanh tình trạng người dùng, tài nguyên nền tảng và cảnh báo truy cập trong 7 ngày gần nhất.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="loadOverview()"
+      [disabled]="isLoading()"
+      class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-xs transition cursor-pointer disabled:opacity-50 self-start sm:self-auto"
+    >
+      <mat-icon fontIcon="sync" class="icon-sm" [class.animate-spin]="isLoading()"></mat-icon>
+      <span>Làm mới</span>
+    </button>
+  </div>
+
+  @if (isLoading() && !overview()) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div
+          class="h-32 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse"
+        ></div>
+      }
+    </div>
+  } @else if (overview(); as data) {
+    <!-- 4 KPI CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Người dùng -->
+      <a
+        routerLink="/admin/users"
+        class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 shadow-xs transition block"
+      >
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Người dùng</span>
+          <div
+            class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center"
+          >
+            <mat-icon fontIcon="people" class="icon-sm"></mat-icon>
+          </div>
+        </div>
+        <p class="text-2xl font-bold text-slate-900 dark:text-white mt-2">{{ data.totalUsers }}</p>
+        <div class="flex items-center gap-2 mt-2 text-xs">
+          <span class="text-emerald-600 dark:text-emerald-400 font-medium">
+            {{ data.activeUsers }} hoạt động
+          </span>
+          <span class="text-slate-300 dark:text-slate-700">•</span>
+          <span class="text-rose-600 dark:text-rose-400 font-medium">
+            {{ data.lockedUsers }} đã khóa
+          </span>
+        </div>
+      </a>
+
+      <!-- KPI 2: Không gian & Dự án -->
+      <a
+        routerLink="/admin/workspaces"
+        class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 shadow-xs transition block"
+      >
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Không gian & Dự án
+          </span>
+          <div
+            class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"
+          >
+            <mat-icon fontIcon="workspaces" class="icon-sm"></mat-icon>
+          </div>
+        </div>
+        <p class="text-2xl font-bold text-slate-900 dark:text-white mt-2">
+          {{ data.totalWorkspaces }}
+          <span class="text-sm font-medium text-slate-400">workspace</span>
+        </p>
+        <div class="flex items-center gap-2 mt-2 text-xs text-slate-500 dark:text-slate-400">
+          <span>{{ data.totalProjects }} dự án</span>
+          <span class="text-slate-300 dark:text-slate-700">•</span>
+          <span>{{ data.totalBoards }} bảng</span>
+        </div>
+      </a>
+
+      <!-- KPI 3: Công việc & Sprint -->
+      <div
+        class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs"
+      >
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Công việc & Sprint
+          </span>
+          <div
+            class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"
+          >
+            <mat-icon fontIcon="task_alt" class="icon-sm"></mat-icon>
+          </div>
+        </div>
+        <p class="text-2xl font-bold text-slate-900 dark:text-white mt-2">
+          {{ data.totalCards }}
+          <span class="text-sm font-medium text-slate-400">thẻ</span>
+        </p>
+        <div class="flex items-center gap-2 mt-2 text-xs text-slate-500 dark:text-slate-400">
+          <span class="text-emerald-600 dark:text-emerald-400 font-medium">
+            {{ data.completedCards }} xong ({{ completionPercent() }}%)
+          </span>
+          <span class="text-slate-300 dark:text-slate-700">•</span>
+          <span>{{ data.activeSprints }} sprint chạy</span>
+        </div>
+      </div>
+
+      <!-- KPI 4: Bảo mật 7 ngày -->
+      <a
+        routerLink="/admin/security"
+        class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 shadow-xs transition block"
+      >
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Đăng nhập (7 ngày)
+          </span>
+          <div
+            class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center"
+          >
+            <mat-icon fontIcon="shield" class="icon-sm"></mat-icon>
+          </div>
+        </div>
+        <p class="text-2xl font-bold text-slate-900 dark:text-white mt-2">
+          {{ data.totalLoginsLast7Days }}
+          <span class="text-sm font-medium text-slate-400">lượt</span>
+        </p>
+        <div class="flex items-center gap-2 mt-2 text-xs">
+          <span class="text-rose-600 dark:text-rose-400 font-medium">
+            {{ data.failedLoginsLast7Days }} thất bại
+          </span>
+          <span class="text-slate-300 dark:text-slate-700">•</span>
+          <span class="text-slate-500 dark:text-slate-400">
+            {{ data.activeSessionsCount }} phiên mở
+          </span>
+        </div>
+      </a>
+    </div>
+
+    <!-- 2 DANH SÁCH NGẮN -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Người dùng mới nhất -->
+      <div
+        class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden"
+      >
+        <div
+          class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between"
+        >
+          <div class="flex items-center gap-2">
+            <mat-icon fontIcon="person_add" class="icon-sm text-indigo-500"></mat-icon>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">
+              Tài khoản mới gần nhất
+            </h2>
+          </div>
+          <a
+            routerLink="/admin/users"
+            class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+          >
+            Xem tất cả →
+          </a>
+        </div>
+
+        <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
+          @for (u of data.recentUsers; track u.id) {
+            <div class="px-5 py-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div
+                  class="w-8 h-8 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold uppercase shrink-0"
+                >
+                  {{ u.userName.charAt(0) }}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                    {{ u.userName }}
+                  </p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ u.email }}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span
+                  class="px-2 py-0.5 text-[11px] font-medium rounded-full"
+                  [class.bg-emerald-500/10]="u.isActive"
+                  [class.text-emerald-600]="u.isActive"
+                  [class.dark:text-emerald-400]="u.isActive"
+                  [class.bg-rose-500/10]="!u.isActive"
+                  [class.text-rose-600]="!u.isActive"
+                  [class.dark:text-rose-400]="!u.isActive"
+                >
+                  {{ u.isActive ? 'Hoạt động' : 'Đã khóa' }}
+                </span>
+                <span class="text-xs text-slate-400 hidden sm:inline">
+                  {{ u.createdAt | date: 'dd/MM/yyyy' }}
+                </span>
+              </div>
+            </div>
+          } @empty {
+            <div class="px-5 py-8 text-center text-sm text-slate-400">Chưa có người dùng nào.</div>
+          }
+        </div>
+      </div>
+
+      <!-- Cảnh báo đăng nhập thất bại -->
+      <div
+        class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden"
+      >
+        <div
+          class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between"
+        >
+          <div class="flex items-center gap-2">
+            <mat-icon fontIcon="gpp_maybe" class="icon-sm text-rose-500"></mat-icon>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">
+              Cảnh báo đăng nhập thất bại gần nhất
+            </h2>
+          </div>
+          <a
+            routerLink="/admin/security"
+            class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+          >
+            Nhật ký đầy đủ →
+          </a>
+        </div>
+
+        <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
+          @for (log of data.recentFailedLogins; track log.id) {
+            <div class="px-5 py-3 flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                  {{ log.emailAttempted }}
+                </p>
+                <p class="text-xs text-rose-600 dark:text-rose-400 mt-0.5 truncate">
+                  {{ log.failureReason || 'Đăng nhập không thành công' }}
+                </p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-xs font-mono text-slate-500 dark:text-slate-400">
+                  {{ log.ipAddress || '—' }}
+                </p>
+                <p class="text-[11px] text-slate-400 mt-0.5">
+                  {{ log.createdAt | date: 'dd/MM HH:mm' }}
+                </p>
+              </div>
+            </div>
+          } @empty {
+            <div class="px-5 py-8 text-center text-sm text-slate-400">
+              Không có cảnh báo đăng nhập thất bại nào.
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

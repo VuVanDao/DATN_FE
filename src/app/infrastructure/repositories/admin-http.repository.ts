@@ -3,8 +3,13 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
+  AdminLoginHistoryItem,
+  AdminOverview,
   AdminUpdateUserRequest,
+  AdminWorkspaceItem,
   CreateUserRequest,
+  GetAdminLoginHistoriesParams,
+  GetAdminWorkspacesParams,
   GetUserManagementParams,
   Role,
   UpdateUserStatusRequest,
@@ -98,6 +103,66 @@ export class AdminHttpRepository extends AdminRepository {
   deleteUser(userId: string): Observable<boolean> {
     return this.http
       .delete<ApiResponse<boolean>>(`${this.API_URL}/users/${userId}`)
+      .pipe(map((res) => res.data));
+  }
+  revokeUserSessions(userId: string): Observable<number> {
+    return this.http
+      .post<ApiResponse<number>>(`${this.API_URL}/users/${userId}/revoke-sessions`, {})
+      .pipe(map((res) => res.data));
+  }
+  getOverview(): Observable<AdminOverview> {
+    return this.http
+      .get<
+        ApiResponse<
+          Omit<AdminOverview, 'recentUsers'> & { recentUsers: UserManagementResponse[] }
+        >
+      >(`${this.API_URL}/overview`)
+      .pipe(
+        map((res) => ({
+          ...res.data,
+          recentUsers: (res.data.recentUsers || []).map((u) => AdminMapper.toAdminUser(u)),
+          recentFailedLogins: res.data.recentFailedLogins || [],
+        })),
+      );
+  }
+  getWorkspaces(params: GetAdminWorkspacesParams): Observable<PagedResult<AdminWorkspaceItem>> {
+    let httpParams = new HttpParams();
+    if (params.search) {
+      httpParams = httpParams.set('Search', params.search);
+    }
+    if (params.pageIndex) {
+      httpParams = httpParams.set('PageIndex', params.pageIndex.toString());
+    }
+    if (params.pageSize) {
+      httpParams = httpParams.set('PageSize', params.pageSize.toString());
+    }
+    return this.http
+      .get<ApiResponse<PagedResult<AdminWorkspaceItem>>>(`${this.API_URL}/workspaces`, {
+        params: httpParams,
+      })
+      .pipe(map((res) => res.data));
+  }
+  getLoginHistories(
+    params: GetAdminLoginHistoriesParams,
+  ): Observable<PagedResult<AdminLoginHistoryItem>> {
+    let httpParams = new HttpParams();
+    if (params.search) {
+      httpParams = httpParams.set('Search', params.search);
+    }
+    if (params.isSuccess !== undefined && params.isSuccess !== null) {
+      httpParams = httpParams.set('IsSuccess', params.isSuccess.toString());
+    }
+    if (params.pageIndex) {
+      httpParams = httpParams.set('PageIndex', params.pageIndex.toString());
+    }
+    if (params.pageSize) {
+      httpParams = httpParams.set('PageSize', params.pageSize.toString());
+    }
+    return this.http
+      .get<ApiResponse<PagedResult<AdminLoginHistoryItem>>>(
+        `${this.API_URL}/security/login-histories`,
+        { params: httpParams },
+      )
       .pipe(map((res) => res.data));
   }
 }
