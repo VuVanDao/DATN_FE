@@ -70,14 +70,35 @@ export const routes: Routes = [
         children: [
           {
             path: '',
-            redirectTo: 'users',
+            redirectTo: 'overview',
             pathMatch: 'full',
+          },
+          {
+            path: 'overview',
+            loadComponent: () =>
+              import('./presentation/pages/admin/overview/admin-overview.page').then(
+                (m) => m.AdminOverviewPage,
+              ),
           },
           {
             path: 'users',
             loadComponent: () =>
               import('./presentation/pages/admin/users/admin-manage-users.page').then(
                 (m) => m.AdminManageUserPage,
+              ),
+          },
+          {
+            path: 'workspaces',
+            loadComponent: () =>
+              import('./presentation/pages/admin/workspaces/admin-workspaces.page').then(
+                (m) => m.AdminWorkspacesPage,
+              ),
+          },
+          {
+            path: 'security',
+            loadComponent: () =>
+              import('./presentation/pages/admin/security/admin-security.page').then(
+                (m) => m.AdminSecurityPage,
               ),
           },
         ],
