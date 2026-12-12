@@ -69,6 +69,15 @@ export class ProjectProductivityComponent implements OnDestroy, OnChanges {
   // Ẩn bộ lọc ngày khi người dùng đã chọn 1 Sprint cụ thể
   readonly showDateFilters = computed(() => !this.selectedSprintId());
 
+  readonly dateRangeError = computed<string | null>(() => {
+    if (!this.showDateFilters()) return null;
+    const from = this.fromDateInput();
+    const to = this.toDateInput();
+    if (from && to && from > to) {
+      return 'Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc.';
+    }
+    return null;
+  });
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['projectId'] && this.projectId()) {
       this.selectedBoardId.set('');
