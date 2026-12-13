@@ -1,9 +1,12 @@
 import { Observable } from 'rxjs';
 import { PagedResult } from '../../shared/models/paged-result.model';
 import {
+  AdminBoardInspect,
   AdminLoginHistoryItem,
   AdminOverview,
   AdminUpdateUserRequest,
+  AdminUpdateWorkspaceRequest,
+  AdminWorkspaceDetail,
   AdminWorkspaceItem,
   CreateUserRequest,
   GetAdminLoginHistoriesParams,
@@ -30,10 +33,25 @@ export abstract class AdminRepository {
   abstract revokeUserSessions(userId: string): Observable<number>;
   // Thống kê tổng quan toàn hệ thống
   abstract getOverview(): Observable<AdminOverview>;
-  // Danh sách toàn bộ không gian làm việc (chỉ giám sát)
+  // Danh sách toàn bộ không gian làm việc (hỗ trợ lọc đang hoạt động / đã xóa mềm)
   abstract getWorkspaces(
     params: GetAdminWorkspacesParams,
   ): Observable<PagedResult<AdminWorkspaceItem>>;
+  // Chi tiết một không gian làm việc (Owner, Thành viên, Dự án, Bảng)
+  abstract getWorkspaceDetail(workspaceId: string): Observable<AdminWorkspaceDetail>;
+  // Kiểm tra chỉ-đọc một Bảng (Columns & Cards)
+  abstract inspectBoard(boardId: string): Observable<AdminBoardInspect>;
+  // Chỉnh sửa tên và mô tả không gian làm việc
+  abstract updateWorkspace(
+    workspaceId: string,
+    request: AdminUpdateWorkspaceRequest,
+  ): Observable<AdminWorkspaceItem>;
+  // Chuyển quyền sở hữu không gian làm việc sang thành viên khác
+  abstract transferWorkspaceOwner(workspaceId: string, newOwnerId: string): Observable<boolean>;
+  // Xóa mềm không gian làm việc
+  abstract deleteWorkspace(workspaceId: string): Observable<boolean>;
+  // Khôi phục không gian làm việc đã xóa mềm
+  abstract restoreWorkspace(workspaceId: string): Observable<AdminWorkspaceItem>;
   // Nhật ký đăng nhập toàn hệ thống
   abstract getLoginHistories(
     params: GetAdminLoginHistoriesParams,

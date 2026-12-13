@@ -3,9 +3,12 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
+  AdminBoardInspect,
   AdminLoginHistoryItem,
   AdminOverview,
   AdminUpdateUserRequest,
+  AdminUpdateWorkspaceRequest,
+  AdminWorkspaceDetail,
   AdminWorkspaceItem,
   CreateUserRequest,
   GetAdminLoginHistoriesParams,
@@ -130,6 +133,9 @@ export class AdminHttpRepository extends AdminRepository {
     if (params.search) {
       httpParams = httpParams.set('Search', params.search);
     }
+    if (params.isDeleted !== undefined && params.isDeleted !== null) {
+      httpParams = httpParams.set('IsDeleted', params.isDeleted.toString());
+    }
     if (params.pageIndex) {
       httpParams = httpParams.set('PageIndex', params.pageIndex.toString());
     }
@@ -140,6 +146,41 @@ export class AdminHttpRepository extends AdminRepository {
       .get<ApiResponse<PagedResult<AdminWorkspaceItem>>>(`${this.API_URL}/workspaces`, {
         params: httpParams,
       })
+      .pipe(map((res) => res.data));
+  }
+  getWorkspaceDetail(workspaceId: string): Observable<AdminWorkspaceDetail> {
+    return this.http
+      .get<ApiResponse<AdminWorkspaceDetail>>(`${this.API_URL}/workspaces/${workspaceId}`)
+      .pipe(map((res) => res.data));
+  }
+  inspectBoard(boardId: string): Observable<AdminBoardInspect> {
+    return this.http
+      .get<ApiResponse<AdminBoardInspect>>(`${this.API_URL}/boards/${boardId}`)
+      .pipe(map((res) => res.data));
+  }
+  updateWorkspace(
+    workspaceId: string,
+    request: AdminUpdateWorkspaceRequest,
+  ): Observable<AdminWorkspaceItem> {
+    return this.http
+      .put<ApiResponse<AdminWorkspaceItem>>(`${this.API_URL}/workspaces/${workspaceId}`, request)
+      .pipe(map((res) => res.data));
+  }
+  transferWorkspaceOwner(workspaceId: string, newOwnerId: string): Observable<boolean> {
+    return this.http
+      .patch<ApiResponse<boolean>>(`${this.API_URL}/workspaces/${workspaceId}/owner`, {
+        newOwnerId,
+      })
+      .pipe(map((res) => res.data));
+  }
+  deleteWorkspace(workspaceId: string): Observable<boolean> {
+    return this.http
+      .delete<ApiResponse<boolean>>(`${this.API_URL}/workspaces/${workspaceId}`)
+      .pipe(map((res) => res.data));
+  }
+  restoreWorkspace(workspaceId: string): Observable<AdminWorkspaceItem> {
+    return this.http
+      .post<ApiResponse<AdminWorkspaceItem>>(`${this.API_URL}/workspaces/${workspaceId}/restore`, {})
       .pipe(map((res) => res.data));
   }
   getLoginHistories(
