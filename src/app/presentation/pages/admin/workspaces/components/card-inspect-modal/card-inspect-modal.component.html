@@ -1,0 +1,169 @@
+@if (card(); as c) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150"
+    (click)="closed.emit()"
+  >
+    <div
+      class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-xl w-full shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Modal Header -->
+      <div
+        class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3"
+      >
+        <div class="min-w-0 space-y-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+            >
+              <mat-icon fontIcon="visibility" class="icon-xs"></mat-icon>
+              Chỉ đọc — Admin
+            </span>
+            <span
+              class="px-2 py-0.5 rounded-md text-[11px] font-semibold"
+              [class]="getTypeClass(c.type)"
+            >
+              {{ c.type }}
+            </span>
+            <span
+              class="px-2 py-0.5 rounded-md text-[11px] font-semibold border"
+              [class]="getPriorityClass(c.priority)"
+            >
+              {{ c.priority }}
+            </span>
+            @if (c.isCompleted) {
+              <span
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+              >
+                <mat-icon fontIcon="check_circle" class="icon-xs"></mat-icon>
+                Hoàn thành
+              </span>
+            }
+          </div>
+
+          <h3 class="font-bold text-slate-900 dark:text-white text-base leading-snug">
+            {{ c.title }}
+          </h3>
+          <p class="text-xs text-slate-400">
+            Bảng: <span class="text-slate-600 dark:text-slate-300 font-medium">{{ boardTitle() }}</span>
+            · Cột: <span class="text-slate-600 dark:text-slate-300 font-medium">{{ columnTitle() }}</span>
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="closed.emit()"
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer shrink-0"
+        >
+          <mat-icon fontIcon="close" class="icon-sm"></mat-icon>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 space-y-5 max-h-[70vh] overflow-y-auto">
+        <!-- Description -->
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Mô tả</p>
+          @if (c.description) {
+            <div
+              class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed"
+            >
+              {{ c.description }}
+            </div>
+          } @else {
+            <p class="text-xs italic text-slate-400">Thẻ này chưa có mô tả.</p>
+          }
+        </div>
+
+        <!-- Metadata Grid -->
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div
+            class="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800"
+          >
+            <p class="text-slate-400 mb-0.5">Người thực hiện</p>
+            <p class="font-semibold text-slate-800 dark:text-slate-200">
+              {{ c.assigneeName || 'Chưa phân công' }}
+            </p>
+          </div>
+
+          <div
+            class="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800"
+          >
+            <p class="text-slate-400 mb-0.5">Người tạo (Reporter)</p>
+            <p class="font-semibold text-slate-800 dark:text-slate-200">
+              {{ c.reporterName }}
+            </p>
+          </div>
+
+          <div
+            class="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800"
+          >
+            <p class="text-slate-400 mb-0.5">Sprint</p>
+            <p class="font-semibold text-slate-800 dark:text-slate-200">
+              {{ c.sprintName || 'Product Backlog / Không thuộc Sprint' }}
+            </p>
+          </div>
+
+          <div
+            class="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800"
+          >
+            <p class="text-slate-400 mb-0.5">Story Points & Bình luận</p>
+            <p class="font-semibold text-slate-800 dark:text-slate-200">
+              {{ c.storyPoints !== null && c.storyPoints !== undefined ? c.storyPoints + ' pts' : '—' }}
+              · {{ c.commentsCount }} bình luận
+            </p>
+          </div>
+
+          <div
+            class="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800"
+          >
+            <p class="text-slate-400 mb-0.5">Ngày bắt đầu</p>
+            <p class="font-semibold text-slate-800 dark:text-slate-200">
+              {{ c.startDate ? (c.startDate | date: 'dd/MM/yyyy') : '—' }}
+            </p>
+          </div>
+
+          <div
+            class="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800"
+          >
+            <p class="text-slate-400 mb-0.5">Hạn chót (Due Date)</p>
+            <p class="font-semibold text-slate-800 dark:text-slate-200">
+              {{ c.dueDate ? (c.dueDate | date: 'dd/MM/yyyy HH:mm') : '—' }}
+            </p>
+          </div>
+
+          <div
+            class="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800"
+          >
+            <p class="text-slate-400 mb-0.5">Ngày tạo thẻ</p>
+            <p class="font-semibold text-slate-800 dark:text-slate-200">
+              {{ c.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+            </p>
+          </div>
+
+          <div
+            class="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800"
+          >
+            <p class="text-slate-400 mb-0.5">Thời điểm hoàn thành</p>
+            <p class="font-semibold text-slate-800 dark:text-slate-200">
+              {{ c.completedAt ? (c.completedAt | date: 'dd/MM/yyyy HH:mm') : '—' }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div
+        class="p-4 bg-slate-50/80 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end"
+      >
+        <button
+          type="button"
+          (click)="closed.emit()"
+          class="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition cursor-pointer"
+        >
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+}

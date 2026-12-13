@@ -1,0 +1,792 @@
+<div class="max-w-7xl mx-auto space-y-6 pb-12">
+  <!-- BREADCRUMB -->
+  <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+    <a
+      routerLink="/admin/workspaces"
+      class="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400 transition font-medium"
+    >
+      <mat-icon fontIcon="arrow_back" class="icon-xs"></mat-icon>
+      <span>Không gian làm việc</span>
+    </a>
+    <span>/</span>
+    <span class="text-slate-800 dark:text-slate-200 font-semibold truncate">
+      {{ workspace()?.name || 'Chi tiết' }}
+    </span>
+  </div>
+
+  <!-- LOADING / ERROR STATE -->
+  @if (isLoading() && !workspace()) {
+    <div
+      class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center text-slate-400 text-sm"
+    >
+      Đang tải thông tin chi tiết không gian làm việc...
+    </div>
+  } @else if (loadError() && !workspace()) {
+    <div
+      class="bg-white dark:bg-slate-900 rounded-2xl border border-rose-200 dark:border-rose-900/50 p-10 text-center space-y-3"
+    >
+      <mat-icon fontIcon="error_outline" class="text-rose-500 text-4xl"></mat-icon>
+      <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ loadError() }}</p>
+      <div class="flex items-center justify-center gap-2 pt-1">
+        <a
+          routerLink="/admin/workspaces"
+          class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+        >
+          Quay lại danh sách
+        </a>
+        <button
+          type="button"
+          (click)="loadDetail()"
+          class="px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer"
+        >
+          Thử lại
+        </button>
+      </div>
+    </div>
+  } @else if (workspace(); as ws) {
+    <!-- HEADER + GOVERNANCE ACTIONS -->
+    <div
+      class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4"
+    >
+      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+        <div class="min-w-0 space-y-1.5">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+              {{ ws.name }}
+            </h1>
+            @if (ws.isDeleted) {
+              <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/50"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                Đã xóa
+              </span>
+            } @else {
+              <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Đang hoạt động
+              </span>
+            }
+          </div>
+
+          <p class="text-xs font-mono text-slate-400">/{{ ws.slug }}</p>
+
+          @if (ws.description) {
+            <p class="text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed pt-1">
+              {{ ws.description }}
+            </p>
+          }
+
+          @if (ws.isDeleted && ws.deletedAt) {
+            <p class="text-xs text-rose-600 dark:text-rose-400 pt-1">
+              Đã xóa mềm lúc: {{ ws.deletedAt | date: 'dd/MM/yyyy HH:mm' }}
+            </p>
+          }
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          @if (!ws.isDeleted) {
+            <button
+              type="button"
+              (click)="openEditModal()"
+              [disabled]="isSubmitting()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition cursor-pointer disabled:opacity-50"
+            >
+              <mat-icon fontIcon="edit" class="icon-xs"></mat-icon>
+              <span>Chỉnh sửa</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="openTransferModal()"
+              [disabled]="isSubmitting()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-amber-50 dark:bg-amber-900/25 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition cursor-pointer disabled:opacity-50"
+            >
+              <mat-icon fontIcon="swap_horiz" class="icon-xs"></mat-icon>
+              <span>Chuyển quyền sở hữu</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="openConfirmModal('delete')"
+              [disabled]="isSubmitting()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-rose-50 dark:bg-rose-900/25 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition cursor-pointer disabled:opacity-50"
+            >
+              <mat-icon fontIcon="delete_outline" class="icon-xs"></mat-icon>
+              <span>Xóa mềm</span>
+            </button>
+          } @else {
+            <button
+              type="button"
+              (click)="openConfirmModal('restore')"
+              [disabled]="isSubmitting()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer disabled:opacity-50"
+            >
+              <mat-icon fontIcon="restore_from_trash" class="icon-xs"></mat-icon>
+              <span>Khôi phục Workspace</span>
+            </button>
+          }
+
+          <button
+            type="button"
+            (click)="loadDetail()"
+            [disabled]="isLoading()"
+            matTooltip="Tải lại dữ liệu"
+            class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer disabled:opacity-50"
+          >
+            <mat-icon fontIcon="sync" class="icon-sm" [class.animate-spin]="isLoading()"></mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI STRIP -->
+      <div
+        class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800"
+      >
+        <div class="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Thành viên
+          </p>
+          <p class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
+            {{ ws.members.length }}
+          </p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Dự án</p>
+          <p class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
+            {{ ws.projects.length }}
+          </p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Bảng công việc
+          </p>
+          <p class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
+            {{ totalBoardsCount() }}
+          </p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Tiến độ thẻ
+          </p>
+          <p class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
+            {{ completedCardsCount() }}
+            <span class="text-sm font-normal text-slate-400">/ {{ totalCardsCount() }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS SWITCHER -->
+    <div
+      class="inline-flex items-center p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+    >
+      <button
+        type="button"
+        (click)="setTab('overview')"
+        class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition cursor-pointer"
+        [class.bg-indigo-600]="activeTab() === 'overview'"
+        [class.text-white]="activeTab() === 'overview'"
+        [class.text-slate-600]="activeTab() !== 'overview'"
+        [class.dark:text-slate-400]="activeTab() !== 'overview'"
+      >
+        <mat-icon fontIcon="group" class="icon-xs"></mat-icon>
+        <span>Thông tin & Thành viên ({{ ws.members.length }})</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="setTab('projects')"
+        class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition cursor-pointer"
+        [class.bg-indigo-600]="activeTab() === 'projects'"
+        [class.text-white]="activeTab() === 'projects'"
+        [class.text-slate-600]="activeTab() !== 'projects'"
+        [class.dark:text-slate-400]="activeTab() !== 'projects'"
+      >
+        <mat-icon fontIcon="view_kanban" class="icon-xs"></mat-icon>
+        <span>Dự án & Kiểm tra Bảng ({{ ws.projects.length }})</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: THÔNG TIN & THÀNH VIÊN -->
+    @if (activeTab() === 'overview') {
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- OWNER & METADATA CARD -->
+        <div class="space-y-4">
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-xs"
+          >
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <mat-icon fontIcon="verified_user" class="icon-sm text-indigo-500"></mat-icon>
+              <span>Chủ sở hữu (Owner)</span>
+            </h2>
+
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-xl bg-linear-to-br from-indigo-500 to-purple-600 text-white font-bold text-sm flex items-center justify-center shrink-0"
+              >
+                {{ ws.ownerUsername.charAt(0).toUpperCase() }}
+              </div>
+              <div class="min-w-0">
+                <p class="font-semibold text-slate-900 dark:text-white truncate">
+                  {{ ws.ownerUsername }}
+                </p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  {{ ws.ownerEmail }}
+                </p>
+              </div>
+            </div>
+
+            @if (!ws.ownerIsActive) {
+              <div
+                class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 space-y-2"
+              >
+                <p
+                  class="text-xs font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1.5"
+                >
+                  <mat-icon fontIcon="lock" class="icon-xs"></mat-icon>
+                  Tài khoản Chủ sở hữu đang bị khóa
+                </p>
+                <p class="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
+                  Chủ sở hữu không thể đăng nhập để điều hành Workspace này. Bạn nên chuyển quyền sở
+                  hữu cho một thành viên đang hoạt động.
+                </p>
+                @if (!ws.isDeleted) {
+                  <button
+                    type="button"
+                    (click)="openTransferModal()"
+                    class="w-full py-1.5 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 text-white transition cursor-pointer"
+                  >
+                    Chuyển quyền sở hữu ngay
+                  </button>
+                }
+              </div>
+            } @else {
+              <div class="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Tài khoản chủ sở hữu đang hoạt động</span>
+              </div>
+            }
+          </div>
+
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3 shadow-xs text-xs"
+          >
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <mat-icon fontIcon="info" class="icon-sm text-slate-400"></mat-icon>
+              <span>Thông tin thời gian</span>
+            </h2>
+            <div
+              class="flex items-center justify-between py-1.5 border-b border-slate-100 dark:border-slate-800"
+            >
+              <span class="text-slate-400">Ngày tạo</span>
+              <span class="font-medium text-slate-700 dark:text-slate-200">
+                {{ ws.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+              </span>
+            </div>
+            <div class="flex items-center justify-between py-1.5">
+              <span class="text-slate-400">Cập nhật gần nhất</span>
+              <span class="font-medium text-slate-700 dark:text-slate-200">
+                {{ ws.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MEMBERS TABLE -->
+        <div
+          class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden"
+        >
+          <div
+            class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between"
+          >
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">
+              Danh sách thành viên ({{ ws.members.length }})
+            </h2>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr
+                  class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40"
+                >
+                  <th class="px-5 py-3">Thành viên</th>
+                  <th class="px-5 py-3">Vai trò</th>
+                  <th class="px-5 py-3">Trạng thái TK</th>
+                  <th class="px-5 py-3">Ngày tham gia</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
+                @for (m of ws.members; track m.userId) {
+                  <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                    <td class="px-5 py-3">
+                      <div class="flex items-center gap-2.5">
+                        <div
+                          class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center justify-center shrink-0"
+                        >
+                          {{ m.username.charAt(0).toUpperCase() }}
+                        </div>
+                        <div class="min-w-0">
+                          <p class="font-semibold text-slate-900 dark:text-white truncate">
+                            {{ m.username }}
+                          </p>
+                          <p class="text-xs text-slate-400 truncate">{{ m.email }}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-5 py-3 whitespace-nowrap">
+                      <span
+                        class="px-2 py-0.5 rounded-md text-xs font-semibold border"
+                        [class.bg-purple-500/10]="m.roleName === 'WorkspaceOwner'"
+                        [class.text-purple-600]="m.roleName === 'WorkspaceOwner'"
+                        [class.dark:text-purple-400]="m.roleName === 'WorkspaceOwner'"
+                        [class.border-purple-200]="m.roleName === 'WorkspaceOwner'"
+                        [class.dark:border-purple-800/60]="m.roleName === 'WorkspaceOwner'"
+                        [class.bg-slate-100]="m.roleName !== 'WorkspaceOwner'"
+                        [class.dark:bg-slate-800]="m.roleName !== 'WorkspaceOwner'"
+                        [class.text-slate-600]="m.roleName !== 'WorkspaceOwner'"
+                        [class.dark:text-slate-300]="m.roleName !== 'WorkspaceOwner'"
+                        [class.border-slate-200]="m.roleName !== 'WorkspaceOwner'"
+                        [class.dark:border-slate-700]="m.roleName !== 'WorkspaceOwner'"
+                      >
+                        {{ m.roleName }}
+                      </span>
+                    </td>
+                    <td class="px-5 py-3 whitespace-nowrap">
+                      @if (m.isDeleted) {
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-slate-500/10 text-slate-500"
+                        >
+                          Đã xóa
+                        </span>
+                      } @else if (m.isActive) {
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        >
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                          Hoạt động
+                        </span>
+                      } @else {
+                        <span
+                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        >
+                          <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                          Đã khóa
+                        </span>
+                      }
+                    </td>
+                    <td
+                      class="px-5 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap"
+                    >
+                      {{ m.joinAt | date: 'dd/MM/yyyy HH:mm' }}
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="4" class="px-5 py-8 text-center text-slate-400 text-xs">
+                      Chưa có thành viên nào trong không gian làm việc.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- TAB 2: DỰ ÁN & KIỂM TRA BẢNG (READ-ONLY) -->
+    @if (activeTab() === 'projects') {
+      <div class="space-y-6">
+        <!-- Read-only Audit Banner -->
+        <!-- <div
+          class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/50 flex items-start gap-3 text-xs text-indigo-800 dark:text-indigo-200"
+        >
+          <mat-icon fontIcon="visibility" class="icon-sm text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5"></mat-icon>
+          <p class="leading-relaxed">
+            <strong>Chế độ kiểm tra chỉ đọc (Read-Only Inspection) — Admin:</strong>
+            Chọn một bảng công việc bên dưới để xem toàn bộ Cột và Thẻ theo thời gian thực. Để đảm
+            bảo phân quyền RBAC 3 tầng, Quản trị viên không chỉnh sửa hoặc kéo thả trực tiếp thẻ
+            công việc tại đây.
+          </p>
+        </div> -->
+
+        <!-- READ-ONLY BOARD INSPECTOR PANEL -->
+        <div #boardInspectorAnchor class="scroll-mt-4">
+          @if (selectedBoardId()) {
+            <div
+              class="bg-white dark:bg-slate-900 rounded-2xl border border-indigo-200 dark:border-indigo-900/60 shadow-sm overflow-hidden"
+            >
+              <!-- Inspector Header -->
+              <div
+                class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40"
+              >
+                @if (inspectedBoard(); as board) {
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-600 text-white"
+                      >
+                        <mat-icon fontIcon="visibility" class="icon-xs"></mat-icon>
+                        Chỉ đọc
+                      </span>
+                      <span class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">
+                        {{ board.projectKey }}
+                      </span>
+                      <h3 class="text-base font-bold text-slate-900 dark:text-white truncate">
+                        {{ board.title }}
+                      </h3>
+                      <span
+                        class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200"
+                      >
+                        {{ board.type }}
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      {{ board.columns.length }} cột · {{ inspectedBoardCardsCount() }} thẻ — Bấm
+                      vào từng thẻ để xem chi tiết chỉ đọc.
+                    </p>
+                  </div>
+                } @else {
+                  <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    Đang tải bảng công việc...
+                  </p>
+                }
+
+                <button
+                  type="button"
+                  (click)="closeBoardInspector()"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition cursor-pointer self-start sm:self-auto"
+                >
+                  <mat-icon fontIcon="close" class="icon-xs"></mat-icon>
+                  <span>Đóng bảng</span>
+                </button>
+              </div>
+
+              <!-- Inspector Body -->
+              @if (isLoadingBoard()) {
+                <div class="p-10 text-center text-sm text-slate-400">
+                  Đang tải cấu trúc cột và danh sách thẻ...
+                </div>
+              } @else if (inspectedBoard(); as board) {
+                @if (board.columns.length === 0) {
+                  <div class="p-10 text-center text-sm text-slate-400">
+                    Bảng này chưa có cột nào.
+                  </div>
+                } @else {
+                  <div class="p-5 overflow-x-auto">
+                    <div class="flex items-start gap-4 min-w-max">
+                      @for (col of board.columns; track col.id) {
+                        <div
+                          class="w-76 shrink-0 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 flex flex-col max-h-[62vh]"
+                        >
+                          <!-- Column Header -->
+                          <div
+                            class="px-3.5 py-3 border-b border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2"
+                          >
+                            <div class="flex items-center gap-1.5 min-w-0">
+                              <h4
+                                class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 truncate"
+                              >
+                                {{ col.title }}
+                              </h4>
+                              @if (col.isDoneColumn) {
+                                <span
+                                  class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0"
+                                >
+                                  Done
+                                </span>
+                              }
+                            </div>
+                            <span
+                              class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0"
+                            >
+                              {{ col.cards.length }}
+                            </span>
+                          </div>
+
+                          <!-- Cards List -->
+                          <div class="p-2.5 space-y-2.5 overflow-y-auto flex-1">
+                            @for (card of col.cards; track card.id) {
+                              <button
+                                type="button"
+                                (click)="openCardInspect(card, col.title)"
+                                class="w-full text-left p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-2xs transition cursor-pointer space-y-2"
+                              >
+                                <!-- Top tags -->
+                                <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                                  <div class="flex items-center gap-1.5">
+                                    <span
+                                      class="px-1.5 py-0.5 rounded text-[10px] font-semibold"
+                                      [class]="getTypeBadgeClass(card.type)"
+                                    >
+                                      {{ card.type }}
+                                    </span>
+                                    <span
+                                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold"
+                                      [class]="getPriorityBadgeClass(card.priority)"
+                                    >
+                                      <span
+                                        class="w-1.5 h-1.5 rounded-full"
+                                        [class]="getPriorityDotClass(card.priority)"
+                                      ></span>
+                                      {{ card.priority }}
+                                    </span>
+                                  </div>
+
+                                  @if (card.isCompleted) {
+                                    <mat-icon
+                                      fontIcon="check_circle"
+                                      class="icon-xs text-emerald-500 shrink-0"
+                                      matTooltip="Đã hoàn thành"
+                                    ></mat-icon>
+                                  }
+                                </div>
+
+                                <!-- Card Title -->
+                                <p
+                                  class="text-xs font-semibold text-slate-900 dark:text-white leading-snug line-clamp-2"
+                                >
+                                  {{ card.title }}
+                                </p>
+
+                                <!-- Sprint tag -->
+                                @if (card.sprintName) {
+                                  <p
+                                    class="text-[10px] font-medium text-indigo-600 dark:text-indigo-400 truncate"
+                                  >
+                                    {{ card.sprintName }}
+                                  </p>
+                                }
+
+                                <!-- Footer metadata -->
+                                <div
+                                  class="pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px] text-slate-400"
+                                >
+                                  <span class="truncate">
+                                    {{ card.assigneeName || 'Chưa giao' }}
+                                  </span>
+                                  <div class="flex items-center gap-2 shrink-0">
+                                    @if (
+                                      card.storyPoints !== null && card.storyPoints !== undefined
+                                    ) {
+                                      <span
+                                        class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-[10px]"
+                                      >
+                                        {{ card.storyPoints }} pts
+                                      </span>
+                                    }
+                                    @if (card.commentsCount > 0) {
+                                      <span class="inline-flex items-center gap-0.5">
+                                        <mat-icon
+                                          fontIcon="chat_bubble_outline"
+                                          class="icon-xs"
+                                        ></mat-icon>
+                                        {{ card.commentsCount }}
+                                      </span>
+                                    }
+                                  </div>
+                                </div>
+                              </button>
+                            } @empty {
+                              <p class="py-6 text-center text-[11px] italic text-slate-400">
+                                Chưa có thẻ
+                              </p>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Projects List -->
+        @if (ws.projects.length === 0) {
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center text-slate-400 text-sm"
+          >
+            Không gian làm việc này chưa có dự án nào.
+          </div>
+        } @else {
+          <div class="space-y-4">
+            @for (project of ws.projects; track project.id) {
+              <div
+                class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4"
+              >
+                <!-- Project Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span
+                        class="px-2 py-0.5 rounded-md text-[11px] font-bold font-mono bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300"
+                      >
+                        {{ project.projectKey }}
+                      </span>
+                      <h3 class="text-base font-bold text-slate-900 dark:text-white">
+                        {{ project.name }}
+                      </h3>
+                    </div>
+                    @if (project.description) {
+                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        {{ project.description }}
+                      </p>
+                    }
+                  </div>
+
+                  <div
+                    class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 shrink-0"
+                  >
+                    <span class="inline-flex items-center gap-1">
+                      <mat-icon fontIcon="group" class="icon-xs"></mat-icon>
+                      {{ project.membersCount }} thành viên
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                      <mat-icon fontIcon="sprint" class="icon-xs"></mat-icon>
+                      {{ project.sprintsCount }} sprint
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Boards Grid -->
+                @if (project.boards.length === 0) {
+                  <p class="text-xs italic text-slate-400">Dự án này chưa có bảng công việc nào.</p>
+                } @else {
+                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    @for (board of project.boards; track board.id) {
+                      <button
+                        type="button"
+                        (click)="inspectBoard(board.id)"
+                        class="text-left p-4 rounded-xl border transition cursor-pointer space-y-3"
+                        [class.border-indigo-500]="selectedBoardId() === board.id"
+                        [class.ring-2]="selectedBoardId() === board.id"
+                        [class.ring-indigo-500/20]="selectedBoardId() === board.id"
+                        [class.bg-indigo-50/40]="selectedBoardId() === board.id"
+                        [class.dark:bg-indigo-950/30]="selectedBoardId() === board.id"
+                        [class.border-slate-200]="selectedBoardId() !== board.id"
+                        [class.dark:border-slate-800]="selectedBoardId() !== board.id"
+                        [class.hover:border-indigo-300]="selectedBoardId() !== board.id"
+                        [class.dark:hover:border-indigo-700]="selectedBoardId() !== board.id"
+                        [class.bg-slate-50/50]="selectedBoardId() !== board.id"
+                        [class.dark:bg-slate-800/30]="selectedBoardId() !== board.id"
+                      >
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="min-w-0">
+                            <p
+                              class="text-sm font-semibold text-slate-900 dark:text-white truncate"
+                            >
+                              {{ board.title }}
+                            </p>
+                            <p class="text-[11px] text-slate-400 font-mono truncate">
+                              /{{ board.slug }}
+                            </p>
+                          </div>
+                          <span
+                            class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0"
+                            [class.bg-purple-500/15]="board.type === 'Scrum'"
+                            [class.text-purple-600]="board.type === 'Scrum'"
+                            [class.dark:text-purple-300]="board.type === 'Scrum'"
+                            [class.bg-sky-500/15]="board.type !== 'Scrum'"
+                            [class.text-sky-600]="board.type !== 'Scrum'"
+                            [class.dark:text-sky-300]="board.type !== 'Scrum'"
+                          >
+                            {{ board.type }}
+                          </span>
+                        </div>
+
+                        <!-- Progress bar -->
+                        <div class="space-y-1">
+                          <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-slate-500 dark:text-slate-400">
+                              {{ board.columnsCount }} cột · {{ board.completedCards }}/{{
+                                board.totalCards
+                              }}
+                              thẻ xong
+                            </span>
+                            <span class="font-semibold text-slate-700 dark:text-slate-200">
+                              {{ getCompletionPercent(board.completedCards, board.totalCards) }}%
+                            </span>
+                          </div>
+                          <div
+                            class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"
+                          >
+                            <div
+                              class="h-full rounded-full bg-indigo-500 transition-all"
+                              [style.width.%]="
+                                getCompletionPercent(board.completedCards, board.totalCards)
+                              "
+                            ></div>
+                          </div>
+                        </div>
+
+                        <div
+                          class="flex items-center justify-between text-[11px] text-indigo-600 dark:text-indigo-400 font-medium"
+                        >
+                          <span>
+                            {{
+                              selectedBoardId() === board.id
+                                ? 'Đang kiểm tra bảng này'
+                                : 'Bấm để kiểm tra bảng'
+                            }}
+                          </span>
+                          <mat-icon fontIcon="chevron_right" class="icon-xs"></mat-icon>
+                        </div>
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
+
+<!-- MODAL CHỈNH SỬA WORKSPACE (TÁI SỬ DỤNG TỪ BƯỚC 3) -->
+<app-admin-workspace-edit-modal
+  [isOpen]="isEditModalOpen()"
+  [isSubmitting]="isSubmitting()"
+  [workspace]="workspace()"
+  (closed)="closeEditModal()"
+  (submitted)="submitEdit($event)"
+></app-admin-workspace-edit-modal>
+
+<!-- MODAL CHUYỂN QUYỀN SỞ HỮU -->
+<app-admin-transfer-owner-modal
+  [isOpen]="isTransferModalOpen()"
+  [isSubmitting]="isSubmitting()"
+  [workspaceName]="workspace()?.name ?? ''"
+  [currentOwnerId]="workspace()?.ownerId ?? ''"
+  [currentOwnerUsername]="workspace()?.ownerUsername ?? ''"
+  [members]="workspace()?.members ?? []"
+  (closed)="closeTransferModal()"
+  (confirmed)="submitTransferOwner($event)"
+></app-admin-transfer-owner-modal>
+
+<!-- MODAL XÁC NHẬN XÓA MỀM / KHÔI PHỤC (TÁI SỬ DỤNG TỪ BƯỚC 3) -->
+<app-admin-workspace-confirm-modal
+  [isOpen]="confirmMode() !== null"
+  [mode]="confirmMode() ?? 'delete'"
+  [isSubmitting]="isSubmitting()"
+  [workspaceName]="workspace()?.name ?? ''"
+  [workspaceSlug]="workspace()?.slug ?? ''"
+  (closed)="closeConfirmModal()"
+  (confirmed)="executeConfirmAction()"
+></app-admin-workspace-confirm-modal>
+
+<!-- MODAL XEM CHI TIẾT THẺ CHỈ ĐỌC -->
+<app-admin-card-inspect-modal
+  [card]="inspectedCardContext()?.card ?? null"
+  [columnTitle]="inspectedCardContext()?.columnTitle ?? ''"
+  [boardTitle]="inspectedCardContext()?.boardTitle ?? ''"
+  (closed)="closeCardInspect()"
+></app-admin-card-inspect-modal>

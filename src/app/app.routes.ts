@@ -95,6 +95,13 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'workspaces/:id',
+            loadComponent: () =>
+              import(
+                './presentation/pages/admin/workspaces/detail/admin-workspace-detail.page'
+              ).then((m) => m.AdminWorkspaceDetailPage),
+          },
+          {
             path: 'security',
             loadComponent: () =>
               import('./presentation/pages/admin/security/admin-security.page').then(
