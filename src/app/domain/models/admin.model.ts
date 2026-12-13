@@ -59,15 +59,115 @@ export interface AdminWorkspaceItem {
   ownerId: string;
   ownerUsername: string;
   ownerEmail: string;
+  ownerIsActive: boolean;
   membersCount: number;
   projectsCount: number;
+  isDeleted: boolean;
+  deletedAt?: string | null;
   createdAt: string;
 }
 
 export interface GetAdminWorkspacesParams {
   search?: string;
+  isDeleted?: boolean;
   pageIndex?: number;
   pageSize?: number;
+}
+
+export interface AdminWorkspaceMemberItem {
+  userId: string;
+  username: string;
+  email: string;
+  roleName: string;
+  isActive: boolean;
+  isDeleted: boolean;
+  joinAt: string;
+}
+
+export interface AdminBoardSummary {
+  id: string;
+  title: string;
+  slug: string;
+  type: string;
+  columnsCount: number;
+  totalCards: number;
+  completedCards: number;
+  sprintsCount: number;
+  createdAt: string;
+}
+
+export interface AdminProjectSummary {
+  id: string;
+  name: string;
+  projectKey: string;
+  description?: string | null;
+  membersCount: number;
+  sprintsCount: number;
+  createdAt: string;
+  boards: AdminBoardSummary[];
+}
+
+export interface AdminWorkspaceDetail {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  ownerId: string;
+  ownerUsername: string;
+  ownerEmail: string;
+  ownerIsActive: boolean;
+  isDeleted: boolean;
+  deletedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  members: AdminWorkspaceMemberItem[];
+  projects: AdminProjectSummary[];
+}
+
+export interface AdminInspectCard {
+  id: string;
+  title: string;
+  description?: string | null;
+  position: number;
+  type: string;
+  priority: string;
+  storyPoints?: number | null;
+  startDate?: string | null;
+  dueDate?: string | null;
+  isCompleted: boolean;
+  completedAt?: string | null;
+  assigneeName?: string | null;
+  reporterName: string;
+  sprintName?: string | null;
+  commentsCount: number;
+  createdAt: string;
+}
+
+export interface AdminInspectColumn {
+  id: string;
+  title: string;
+  position: number;
+  isDoneColumn: boolean;
+  cards: AdminInspectCard[];
+}
+
+export interface AdminBoardInspect {
+  id: string;
+  title: string;
+  slug: string;
+  type: string;
+  projectId: string;
+  projectName: string;
+  projectKey: string;
+  workspaceId: string;
+  workspaceName: string;
+  isDeleted: boolean;
+  columns: AdminInspectColumn[];
+}
+
+export interface AdminUpdateWorkspaceRequest {
+  name: string;
+  description?: string | null;
 }
 
 export interface AdminOverview {
